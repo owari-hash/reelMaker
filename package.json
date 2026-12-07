@@ -6,6 +6,7 @@
   "scripts": {
     "studio": "npx remotion studio src/index.ts",
     "render:eplug": "npx remotion render src/index.ts EplugReel out/eplug-reel.mp4",
+    "render:partnership": "npx remotion render src/index.ts PartnershipReel out/eplug-partnership-reel.mp4",
     "mcp:stdio": "node mcp-server.mjs",
     "mcp:http": "node mcp-server.mjs --http"
   },
