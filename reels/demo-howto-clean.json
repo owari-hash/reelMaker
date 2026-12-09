@@ -1,0 +1,64 @@
+{
+  "title": "Eplug how-to",
+  "theme": "clean",
+  "brand": {
+    "name": "Eplug",
+    "logo": "eplug-mark.png",
+    "url": "eplug.mn"
+  },
+  "music": {
+    "src": "eplug-sfx.wav",
+    "volume": 0.25
+  },
+  "captionStyle": "none",
+  "scenes": [
+    {
+      "type": "hook",
+      "kicker": "Заавар",
+      "title": "Анх удаа *цэнэглэх* гэж байна уу?",
+      "subtitle": "4 алхамаар дуусна.",
+      "duration": 3.2
+    },
+    {
+      "type": "phone",
+      "kicker": "Алхам 1",
+      "title": "Апп-аас *сул станц* ол",
+      "image": "eplug-app.jpg",
+      "callouts": [
+        {
+          "text": "Зайсан · 2/2 сул",
+          "x": 0.37,
+          "y": 0.7,
+          "icon": "bolt"
+        }
+      ],
+      "duration": 3.8
+    },
+    {
+      "type": "steps",
+      "title": "Дараа нь *ердөө*",
+      "steps": [
+        {
+          "title": "RFID картаа уншуул",
+          "icon": "card"
+        },
+        {
+          "title": "Буугаа залга",
+          "icon": "plug"
+        },
+        {
+          "title": "QPay-ээр төл",
+          "icon": "wallet"
+        }
+      ],
+      "duration": 4.6
+    },
+    {
+      "type": "cta",
+      "title": "Бүртгүүлээд *эхэл*",
+      "button": "Бүртгүүлэх",
+      "url": "eplug.mn",
+      "duration": 3.4
+    }
+  ]
+}

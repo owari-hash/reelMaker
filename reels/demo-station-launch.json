@@ -1,0 +1,70 @@
+{
+  "title": "Eplug station launch",
+  "theme": "sunset",
+  "brand": {
+    "name": "Eplug",
+    "logo": "eplug-mark.png",
+    "url": "eplug.mn"
+  },
+  "music": {
+    "src": "eplug-sfx.wav",
+    "volume": 0.35
+  },
+  "captionStyle": "none",
+  "scenes": [
+    {
+      "type": "hook",
+      "kicker": "Шинэ станц",
+      "title": "Зайсан Хилл-д *шинэ* станц нээгдлээ!",
+      "subtitle": "2 буу · 120 кВт DC",
+      "duration": 3.4
+    },
+    {
+      "type": "stat",
+      "kicker": "DC хурдан цэнэглэгч",
+      "value": 120,
+      "suffix": "кВт",
+      "variant": "bar",
+      "label": "*Хурдан* цэнэглэлт",
+      "chips": [
+        "CCS2",
+        "GB/T"
+      ],
+      "duration": 3.4
+    },
+    {
+      "type": "features",
+      "title": "Яагаад *Eplug*?",
+      "items": [
+        {
+          "title": "Бодит цагийн төлөв",
+          "text": "Сул буугаа шууд хар",
+          "icon": "map"
+        },
+        {
+          "title": "QPay төлбөр",
+          "text": "Апп болон QR-аар",
+          "icon": "wallet"
+        },
+        {
+          "title": "RFID карт",
+          "text": "Нэг уншуулаад эхлүүл",
+          "icon": "card"
+        },
+        {
+          "title": "Ил тод тариф",
+          "text": "кВт·ц тутамд",
+          "icon": "chart"
+        }
+      ],
+      "duration": 4.2
+    },
+    {
+      "type": "cta",
+      "title": "Одоо очоод *цэнэглэ*",
+      "button": "Газрын зураг",
+      "url": "eplug.mn",
+      "duration": 3.6
+    }
+  ]
+}

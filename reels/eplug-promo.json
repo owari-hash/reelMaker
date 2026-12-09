@@ -1,0 +1,62 @@
+{
+  "title": "Eplug promo",
+  "theme": "electric",
+  "brand": { "name": "Eplug", "logo": "eplug-mark.png", "url": "eplug.mn" },
+  "music": { "src": "eplug-sfx.wav", "volume": 0.3, "duck": 0.4 },
+  "scenes": [
+    {
+      "type": "hook",
+      "kicker": "EV цэнэглэлт",
+      "title": "Цахилгаан машинтай *юу?*",
+      "subtitle": "Замдаа хэзээ ч бүү санаа зов.",
+      "voiceover": "vo-1.mp3",
+      "caption": "Цахилгаан машинтай юу? Замдаа хэзээ ч бүү санаа зов."
+    },
+    {
+      "type": "stat",
+      "kicker": "DC хурдан цэнэглэгч",
+      "value": 180,
+      "suffix": "кВт",
+      "variant": "ring",
+      "label": "Хэдхэн *минутад* цэнэглэ",
+      "chips": ["BYD", "Tesla", "Бүх EV"],
+      "voiceover": "vo-2.mp3",
+      "caption": "180 киловаттын хурдан цэнэглэгчээр хэдхэн минутад цэнэглэ."
+    },
+    {
+      "type": "phone",
+      "kicker": "Бодит цагийн газрын зураг",
+      "title": "Очихоосоо өмнө *сул станцаа* хар",
+      "image": "eplug-app.jpg",
+      "callouts": [
+        { "text": "Зайсан · 2/2 сул", "x": 0.37, "y": 0.7, "icon": "bolt" },
+        { "text": "Соёолж · 120 кВт", "x": 0.47, "y": 0.6, "icon": "plug" }
+      ],
+      "voiceover": "vo-3.mp3",
+      "caption": "Очихоосоо өмнө аль станц сул байгааг шууд хар."
+    },
+    {
+      "type": "steps",
+      "kicker": "Ердөө 3 алхам",
+      "title": "Хамгийн *хялбар* цэнэглэлт",
+      "steps": [
+        { "title": "Станцаа ол", "text": "Газрын зургаас сул цэнэглэгч сонго", "icon": "pin" },
+        { "title": "Залга", "text": "RFID карт эсвэл апп-аар эхлүүл", "icon": "plug" },
+        { "title": "QPay-ээр төл", "text": "кВт·ц тутамд ил тод тариф", "icon": "wallet" }
+      ],
+      "voiceover": "vo-4.mp3",
+      "voiceoverDelay": 0.3,
+      "duration": 4.6,
+      "caption": "Станцаа ол, залга, QPay-ээр хялбар төл."
+    },
+    {
+      "type": "cta",
+      "title": "Өнөөдөр *бүртгүүл*",
+      "button": "Бүртгүүлэх",
+      "url": "eplug.mn",
+      "voiceover": "vo-5.mp3",
+      "caption": "Өнөөдөр манай вэбсайтад бүртгүүлээрэй.",
+      "duration": 3.6
+    }
+  ]
+}

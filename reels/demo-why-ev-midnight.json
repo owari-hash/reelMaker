@@ -1,0 +1,57 @@
+{
+  "title": "Why EV",
+  "theme": "midnight",
+  "brand": {
+    "name": "Eplug",
+    "logo": "eplug-mark.png",
+    "url": "eplug.mn"
+  },
+  "music": {
+    "src": "eplug-sfx.wav",
+    "volume": 0.3
+  },
+  "captionStyle": "none",
+  "scenes": [
+    {
+      "type": "statement",
+      "icon": "leaf",
+      "kicker": "Цахилгаан машин",
+      "title": "Шатахуун биш, *цахилгаан*",
+      "duration": 3.0
+    },
+    {
+      "type": "compare",
+      "title": "Ялгаа нь *тодорхой*",
+      "before": {
+        "label": "Бензин",
+        "items": [
+          "Өдөр бүр шатахуун",
+          "Хорт утаа",
+          "Өндөр зардал"
+        ]
+      },
+      "after": {
+        "label": "EV + Eplug",
+        "items": [
+          "Замдаа хурдан цэнэглэ",
+          "Утаагүй",
+          "Ил тод тариф"
+        ]
+      },
+      "duration": 4.4
+    },
+    {
+      "type": "quote",
+      "quote": "Цэнэглэх ирээдүйг *хамтдаа* бүтээе.",
+      "author": "Eplug",
+      "role": "eplug.mn",
+      "duration": 3.2
+    },
+    {
+      "type": "cta",
+      "title": "Ирээдүйд *нэгд*",
+      "button": "eplug.mn",
+      "duration": 3.2
+    }
+  ]
+}

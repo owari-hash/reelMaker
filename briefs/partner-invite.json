@@ -1,0 +1,335 @@
+{
+  "id": "partner-invite",
+  "title": "Eplug хамтын ажиллагаа",
+  "script": "[thoughtful] Бид бусад программ хангамж, үйлчилгээний байгууллагуудыг И-плаг платформтой хамтран ажиллахыг урьж байна. [short pause] [playful] Ингэснээр жолооч та И-плаг аппликейшнийг ашиглан өөрт хамгийн ойр байрлах цахилгаан автомашин цэнэглэх төхөөрөмжийг хялбархан олж, хүссэн газраа автомашинаа цэнэглэх боломжтой болно! [excited] И-плаг! Цэнэглэх ирээдүйг хамтдаа бүтээе!",
+  "audio": "../public/vo-partner-eleven.mp3",
+  "voice": {
+    "model": "eleven_v4",
+    "stability": 0.32,
+    "similarity": 0.56
+  },
+  "brand": {
+    "name": "Eplug",
+    "logo": "eplug-mark.png",
+    "url": "eplug.mn"
+  },
+  "music": {
+    "src": "eplug-sfx.wav",
+    "volume": 0.16,
+    "duck": 0.45
+  },
+  "captionStyle": "pop",
+  "designs": [
+    {
+      "name": "neon",
+      "theme": "electric",
+      "scenes": [
+        {
+          "type": "connect",
+          "title": "Хамтран *ажиллая*",
+          "center": "bolt",
+          "nodes": [
+            {
+              "icon": "code"
+            },
+            {
+              "icon": "globe"
+            },
+            {
+              "icon": "card"
+            },
+            {
+              "icon": "car"
+            },
+            {
+              "icon": "wallet"
+            },
+            {
+              "icon": "map"
+            }
+          ]
+        },
+        {
+          "cue": "Ингэснээр",
+          "type": "icon",
+          "title": "Жолооч *танд*",
+          "icon": "phone",
+          "orbit": [
+            "pin",
+            "bolt",
+            "wallet",
+            "clock"
+          ]
+        },
+        {
+          "cue": "өөрт хамгийн",
+          "type": "map",
+          "title": "Хамгийн *ойр*",
+          "badge": "Сул"
+        },
+        {
+          "cue": "хүссэн газраа",
+          "type": "charge",
+          "title": "Хаана ч *цэнэглэ*"
+        },
+        {
+          "cue": "И-плаг",
+          "type": "cta",
+          "title": "Хамтдаа *бүтээе*",
+          "url": "eplug.mn"
+        }
+      ]
+    },
+    {
+      "name": "poster",
+      "theme": "bold",
+      "scenes": [
+        {
+          "type": "hook",
+          "title": "*Хамтран* ажиллая"
+        },
+        {
+          "cue": "Ингэснээр",
+          "type": "icon",
+          "title": "Жолооч *танд*",
+          "icon": "user",
+          "orbit": [
+            "pin",
+            "bolt",
+            "wallet",
+            "clock"
+          ]
+        },
+        {
+          "cue": "өөрт хамгийн",
+          "type": "map",
+          "title": "Хамгийн *ойр*",
+          "badge": "Сул"
+        },
+        {
+          "cue": "хүссэн газраа",
+          "type": "charge",
+          "title": "Хаана ч *цэнэглэ*"
+        },
+        {
+          "cue": "И-плаг",
+          "type": "cta",
+          "title": "Хамтдаа *бүтээе*",
+          "url": "eplug.mn"
+        }
+      ]
+    },
+    {
+      "name": "minimal",
+      "theme": "clean",
+      "scenes": [
+        {
+          "type": "connect",
+          "title": "Хамтран *ажиллая*",
+          "center": "bolt",
+          "nodes": [
+            {
+              "icon": "code"
+            },
+            {
+              "icon": "globe"
+            },
+            {
+              "icon": "card"
+            },
+            {
+              "icon": "car"
+            },
+            {
+              "icon": "wallet"
+            },
+            {
+              "icon": "map"
+            }
+          ]
+        },
+        {
+          "cue": "Ингэснээр",
+          "type": "icon",
+          "title": "Жолооч *танд*",
+          "icon": "phone",
+          "orbit": [
+            "pin",
+            "bolt",
+            "wallet",
+            "clock"
+          ]
+        },
+        {
+          "cue": "өөрт хамгийн",
+          "type": "map",
+          "title": "Хамгийн *ойр*",
+          "badge": "Сул"
+        },
+        {
+          "cue": "хүссэн газраа",
+          "type": "charge",
+          "title": "Хаана ч *цэнэглэ*"
+        },
+        {
+          "cue": "И-плаг",
+          "type": "cta",
+          "title": "Хамтдаа *бүтээе*",
+          "url": "eplug.mn"
+        }
+      ]
+    },
+    {
+      "name": "galaxy",
+      "theme": "midnight",
+      "scenes": [
+        {
+          "type": "icon",
+          "title": "*Хамтрагч* болоорой",
+          "icon": "globe",
+          "orbit": [
+            "code",
+            "card",
+            "car",
+            "wallet",
+            "map"
+          ]
+        },
+        {
+          "cue": "Ингэснээр",
+          "type": "connect",
+          "title": "Нэг *апп*",
+          "center": "phone",
+          "nodes": [
+            {
+              "icon": "pin"
+            },
+            {
+              "icon": "bolt"
+            },
+            {
+              "icon": "wallet"
+            },
+            {
+              "icon": "map"
+            },
+            {
+              "icon": "clock"
+            }
+          ]
+        },
+        {
+          "cue": "өөрт хамгийн",
+          "type": "map",
+          "title": "Хамгийн *ойр*",
+          "badge": "Сул"
+        },
+        {
+          "cue": "хүссэн газраа",
+          "type": "charge",
+          "title": "Хаана ч *цэнэглэ*"
+        },
+        {
+          "cue": "И-плаг",
+          "type": "cta",
+          "title": "Хамтдаа *бүтээе*",
+          "url": "eplug.mn"
+        }
+      ]
+    },
+    {
+      "name": "sunset",
+      "theme": "sunset",
+      "scenes": [
+        {
+          "type": "hook",
+          "title": "*Хамтран* ажиллая!"
+        },
+        {
+          "cue": "Ингэснээр",
+          "type": "icon",
+          "title": "Жолооч *танд*",
+          "icon": "user",
+          "orbit": [
+            "pin",
+            "bolt",
+            "wallet",
+            "clock"
+          ]
+        },
+        {
+          "cue": "өөрт хамгийн",
+          "type": "map",
+          "title": "Хамгийн *ойр*",
+          "badge": "Сул"
+        },
+        {
+          "cue": "хүссэн газраа",
+          "type": "charge",
+          "title": "Хаана ч *цэнэглэ*"
+        },
+        {
+          "cue": "И-плаг",
+          "type": "cta",
+          "title": "Хамтдаа *бүтээе*",
+          "url": "eplug.mn"
+        }
+      ]
+    },
+    {
+      "name": "developer",
+      "theme": "terminal",
+      "scenes": [
+        {
+          "type": "code",
+          "title": "*API* бэлэн",
+          "label": "eplug partner api",
+          "code": "await eplug.stations.nearby()\n\n// → \"Zaisan Hill\"\n//   120 kW · AVAILABLE"
+        },
+        {
+          "cue": "Ингэснээр",
+          "type": "connect",
+          "title": "Таны *апп*",
+          "center": "api",
+          "nodes": [
+            {
+              "icon": "pin"
+            },
+            {
+              "icon": "bolt"
+            },
+            {
+              "icon": "webhook"
+            },
+            {
+              "icon": "wallet"
+            },
+            {
+              "icon": "user"
+            }
+          ]
+        },
+        {
+          "cue": "өөрт хамгийн",
+          "type": "map",
+          "title": "Хамгийн *ойр*",
+          "badge": "Сул"
+        },
+        {
+          "cue": "хүссэн газраа",
+          "type": "charge",
+          "title": "Хаана ч *цэнэглэ*"
+        },
+        {
+          "cue": "И-плаг",
+          "type": "cta",
+          "title": "Хамтдаа *бүтээе*",
+          "url": "eplug.mn"
+        }
+      ]
+    }
+  ],
+  "replace": {
+    "И-плаг": "Eplug"
+  }
+}

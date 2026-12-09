@@ -10,6 +10,35 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { SyncedCaptions, type CaptionPhrase } from "./engine/Captions";
+
+const EPLUG_VO_PHRASES: CaptionPhrase[] = [
+  {
+    startSec: 0.05,
+    endSec: 2.95,
+    words: ["Цахилгаан", "машинтай", "юу?", "Замдаа", "хэзээ", "ч", "бүү", "санаа", "зов."],
+  },
+  {
+    startSec: 3.67,
+    endSec: 7.31,
+    words: ["180", "киловаттын", "хурдан", "цэнэглэгчээр", "хэдхэн", "минутад", "цэнэглэ."],
+  },
+  {
+    startSec: 7.33,
+    endSec: 9.85,
+    words: ["Очихоосоо", "өмнө", "аль", "станц", "сул", "байгааг", "шууд", "хар."],
+  },
+  {
+    startSec: 11.0,
+    endSec: 13.97,
+    words: ["Станцаа", "ол,", "залга,", "QPay-ээр", "хялбар", "төл."],
+  },
+  {
+    startSec: 14.83,
+    endSec: 16.8,
+    words: ["Өнөөдөр", "манай", "вэбсайтад", "бүртгүүлээрэй."],
+  },
+];
 
 const THEME = {
   bg: "#05090e",
@@ -1299,7 +1328,23 @@ const SceneCTA: React.FC = () => {
 export const EplugReel: React.FC = () => {
   return (
     <AbsoluteFill style={{ fontFamily: FONT }}>
-      <Audio src={staticFile("eplug-sfx.wav")} volume={1} />
+      <Audio src={staticFile("eplug-sfx.wav")} volume={0.22} />
+      <Sequence from={0} durationInFrames={110}>
+        <Audio src={staticFile("vo-1.mp3")} volume={1} />
+      </Sequence>
+      <Sequence from={110} durationInFrames={110}>
+        <Audio src={staticFile("vo-2.mp3")} volume={1} />
+      </Sequence>
+      <Sequence from={220} durationInFrames={110}>
+        <Audio src={staticFile("vo-3.mp3")} volume={1} />
+      </Sequence>
+      <Sequence from={330} durationInFrames={115}>
+        <Audio src={staticFile("vo-4.mp3")} volume={1} />
+      </Sequence>
+      <Sequence from={445} durationInFrames={95}>
+        <Audio src={staticFile("vo-5.mp3")} volume={1} />
+      </Sequence>
+
       <StudioBackdrop />
       <TopBar />
 
@@ -1323,6 +1368,7 @@ export const EplugReel: React.FC = () => {
         <SceneCTA />
       </Sequence>
 
+      <SyncedCaptions phrases={EPLUG_VO_PHRASES} bottom={116} />
       <SegmentIndicator />
     </AbsoluteFill>
   );
