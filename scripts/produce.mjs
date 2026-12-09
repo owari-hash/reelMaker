@@ -101,8 +101,8 @@ async function eleven(pathname, init) {
   return res;
 }
 
-const voiceConfig = () => {
-  const v = brief.voice ?? {};
+const voiceConfig = (override = {}) => {
+  const v = { ...(brief.voice ?? {}), ...(override ?? {}) };
   return {
     voiceId: v.voiceId || process.env.ELEVENLABS_VOICE_ID || undefined,
     model: v.model || process.env.ELEVENLABS_MODEL || "eleven_v4",
@@ -118,8 +118,8 @@ const voiceConfig = () => {
 };
 
 /** Returns character alignment when the model supports it, else null (audio is still saved). */
-async function synthesize(text, outFile) {
-  const v = voiceConfig();
+async function synthesize(text, outFile, voiceOverride) {
+  const v = voiceConfig(voiceOverride);
   if (!v.voiceId) throw new Error("No voice: set brief.voice.voiceId or ELEVENLABS_VOICE_ID (run `npm run voices` to list yours).");
   const body = JSON.stringify({
     text,
@@ -304,14 +304,14 @@ async function main() {
 
   // 1. Voice: the main script plus an optional outro (e.g. contact details),
   // each generated or supplied separately, then joined into voice.mp3.
-  const parts = [{ key: "main", script: brief.script, audio: brief.audio }];
+  const parts = [{ key: "main", script: brief.script, audio: brief.audio, voice: null }];
   if (brief.outro) {
     const o = typeof brief.outro === "string" ? { script: brief.outro } : brief.outro;
-    parts.push({ key: "outro", script: o.script, audio: o.audio });
+    parts.push({ key: "outro", script: o.script, audio: o.audio, voice: o.voice ?? null });
   }
   let alignment = null;
   const partHash = (part) =>
-    crypto.createHash("sha1").update(JSON.stringify({ script: part.script, audio: part.audio, voice: part.audio ? null : voiceConfig() })).digest("hex");
+    crypto.createHash("sha1").update(JSON.stringify({ script: part.script, audio: part.audio, voice: part.audio ? null : voiceConfig(part.voice) })).digest("hex");
   const voiceHash = crypto.createHash("sha1").update(parts.map(partHash).join(":")).digest("hex");
   meta.parts ??= {};
   let changed = false;
@@ -327,8 +327,9 @@ async function main() {
       fs.copyFileSync(path.resolve(path.dirname(path.resolve(briefPath)), part.audio), file);
       log(`voice/${part.key}: using ${part.audio}`);
     } else {
-      log(`voice/${part.key}: ElevenLabs ${voiceConfig().model} ...`);
-      const al = await synthesize(toSpoken(part.script), file);
+      const pv = voiceConfig(part.voice);
+      log(`voice/${part.key}: ElevenLabs ${pv.model} (${pv.voiceId}) ...`);
+      const al = await synthesize(toSpoken(part.script), file, part.voice);
       if (parts.length === 1) alignment = al;
     }
     meta.parts[part.key] = h;
