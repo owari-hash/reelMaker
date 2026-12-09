@@ -59,6 +59,14 @@ function slug(s) {
 /** Audio tags like [excited] steer the voice but aren't spoken or captioned. */
 const stripTags = (t) => t.replace(/\[[^\]]*\]/g, " ").replace(/\s+/g, " ").trim();
 
+/**
+ * `{display|spoken}`: the voice reads `spoken`, subtitles show `display`.
+ * e.g. {8888-7207|наян найм наян найм далан хоёр тэг долоо}
+ */
+const SAY = /\{([^{}|]+)\|([^{}]+)\}/g;
+const toSpoken = (t) => t.replace(SAY, (_, _d, spoken) => spoken);
+const sayGroups = (t) => [...t.matchAll(SAY)].map((m) => ({ display: m[1].trim(), spoken: m[2].trim() }));
+
 const ffmpegDir = path.join(
   root,
   "node_modules",
@@ -110,11 +118,11 @@ const voiceConfig = () => {
 };
 
 /** Returns character alignment when the model supports it, else null (audio is still saved). */
-async function synthesize(outFile) {
+async function synthesize(text, outFile) {
   const v = voiceConfig();
   if (!v.voiceId) throw new Error("No voice: set brief.voice.voiceId or ELEVENLABS_VOICE_ID (run `npm run voices` to list yours).");
   const body = JSON.stringify({
-    text: brief.script,
+    text,
     model_id: v.model,
     voice_settings: v.settings,
     ...(v.languageCode ? { language_code: v.languageCode } : {}),
@@ -292,25 +300,57 @@ async function main() {
   const voiceFile = path.join(publicDir, "voice.mp3");
   const metaFile = path.join(prodDir, "meta.json");
   const meta = fs.existsSync(metaFile) ? JSON.parse(fs.readFileSync(metaFile, "utf8")) : {};
-  const spoken = stripTags(brief.script ?? "");
-  if (!spoken) throw new Error("brief.script is empty");
+  if (!stripTags(brief.script ?? "")) throw new Error("brief.script is empty");
 
-  // 1. Voice
-  let alignment = null;
-  const voiceHash = crypto
-    .createHash("sha1")
-    .update(JSON.stringify({ script: brief.script, audio: brief.audio, voice: brief.audio ? null : voiceConfig() }))
-    .digest("hex");
-  const cached = meta.voiceHash === voiceHash && fs.existsSync(voiceFile) && !flag("force-voice");
-  if (cached) {
-    log("voice: cached");
-  } else if (brief.audio) {
-    fs.copyFileSync(path.resolve(path.dirname(path.resolve(briefPath)), brief.audio), voiceFile);
-    log(`voice: using ${brief.audio}`);
-  } else {
-    log(`voice: ElevenLabs ${voiceConfig().model} ...`);
-    alignment = await synthesize(voiceFile);
+  // 1. Voice: the main script plus an optional outro (e.g. contact details),
+  // each generated or supplied separately, then joined into voice.mp3.
+  const parts = [{ key: "main", script: brief.script, audio: brief.audio }];
+  if (brief.outro) {
+    const o = typeof brief.outro === "string" ? { script: brief.outro } : brief.outro;
+    parts.push({ key: "outro", script: o.script, audio: o.audio });
   }
+  let alignment = null;
+  const partHash = (part) =>
+    crypto.createHash("sha1").update(JSON.stringify({ script: part.script, audio: part.audio, voice: part.audio ? null : voiceConfig() })).digest("hex");
+  const voiceHash = crypto.createHash("sha1").update(parts.map(partHash).join(":")).digest("hex");
+  meta.parts ??= {};
+  let changed = false;
+  for (const part of parts) {
+    const file = path.join(publicDir, `${part.key}.mp3`);
+    const h = partHash(part);
+    if (meta.parts[part.key] === h && fs.existsSync(file) && !flag("force-voice")) {
+      log(`voice/${part.key}: cached`);
+      continue;
+    }
+    changed = true;
+    if (part.audio) {
+      fs.copyFileSync(path.resolve(path.dirname(path.resolve(briefPath)), part.audio), file);
+      log(`voice/${part.key}: using ${part.audio}`);
+    } else {
+      log(`voice/${part.key}: ElevenLabs ${voiceConfig().model} ...`);
+      const al = await synthesize(toSpoken(part.script), file);
+      if (parts.length === 1) alignment = al;
+    }
+    meta.parts[part.key] = h;
+  }
+  const cached = !changed && meta.voiceHash === voiceHash && fs.existsSync(voiceFile);
+  if (!cached) {
+    if (parts.length === 1) {
+      fs.copyFileSync(path.join(publicDir, "main.mp3"), voiceFile);
+    } else {
+      // Short breath between the main read and the outro.
+      execFileSync(ffBin("ffmpeg"), [
+        "-v", "error", "-y",
+        "-i", path.join(publicDir, "main.mp3"),
+        "-i", path.join(publicDir, "outro.mp3"),
+        "-filter_complex", "[0:a]aformat=sample_rates=44100:channel_layouts=mono,apad=pad_dur=0.45[a];[1:a]aformat=sample_rates=44100:channel_layouts=mono[b];[a][b]concat=n=2:v=0:a=1",
+        "-c:a", "libmp3lame", "-b:a", "160k",
+        voiceFile,
+      ]);
+    }
+  }
+  const fullScript = parts.map((p) => p.script).join(" ");
+  const spoken = stripTags(toSpoken(fullScript));
   const duration = audioSeconds(voiceFile);
   log(`voice: ${duration.toFixed(2)}s`);
 
@@ -339,7 +379,22 @@ async function main() {
     timingSource = "estimated-from-pauses";
   }
   log(`timing: ${words.length} words (${timingSource})`);
-  fs.writeFileSync(metaFile, JSON.stringify({ voiceHash, timingSource, duration, words }, null, 2));
+  fs.writeFileSync(metaFile, JSON.stringify({ voiceHash, parts: meta.parts, timingSource, duration, words }, null, 2));
+
+  // Collapse `{display|spoken}` groups back into one displayed token.
+  let cursorSay = 0;
+  for (const g of sayGroups(fullScript)) {
+    const n = g.spoken.split(/\s+/).filter(Boolean).length;
+    const at = findCue(words, g.spoken, cursorSay);
+    if (at < 0) {
+      log(`warning: couldn't find "${g.spoken}" in the timed words`);
+      continue;
+    }
+    const tail = words[at + n - 1]?.text ?? "";
+    const punct = (/[.,!?;:…]+$/.exec(tail) ?? [""])[0];
+    words = [...words.slice(0, at), { text: g.display + punct, start: words[at].start, end: words[at + n - 1].end }, ...words.slice(at + n)];
+    cursorSay = at + 1;
+  }
 
   // 3. Captions. `replace` fixes display spellings (e.g. "И-плаг" -> "Eplug") without
   // touching what the voice says.

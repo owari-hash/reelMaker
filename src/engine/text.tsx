@@ -218,9 +218,13 @@ export const KineticText: React.FC<{
     const visible = lines.map((words, li) => {
       const parts: { text: string; accent: boolean }[] = [];
       words.forEach((w, wi) => {
-        const piece = (wi > 0 ? " " : "") + w.text;
-        const take = piece.slice(0, Math.max(0, budget));
-        budget -= piece.length;
+        // The space before a word stays outside its highlight.
+        if (wi > 0 && budget > 0) {
+          parts.push({ text: " ", accent: false });
+          budget -= 1;
+        } else if (wi > 0) budget -= 1;
+        const take = w.text.slice(0, Math.max(0, budget));
+        budget -= w.text.length;
         if (take) parts.push({ text: take, accent: w.accent });
       });
       if (parts.length) cursorLine = li;
@@ -240,25 +244,25 @@ export const KineticText: React.FC<{
           ...style,
         }}
       >
-        {/* Invisible full text reserves the final layout, so typing never re-wraps lines. */}
-        <div style={{ position: "relative" }}>
-          <div style={{ visibility: "hidden" }}>
-            {full.map((l, li) => (
-              <div key={li}>{l || " "}</div>
-            ))}
-          </div>
-          <div style={{ position: "absolute", inset: 0 }}>
-            {visible.map((parts, li) => (
-              <div key={li}>
+        {/* Render typed + untyped (hidden) chars inline per line so centering & wrapping never shift or flicker. */}
+        <div>
+          {lines.map((words, li) => {
+            const parts = visible[li];
+            const fullLine = full[li] || "\u00A0";
+            const typedLen = parts.reduce((sum, p) => sum + p.text.length, 0);
+            const rest = fullLine.slice(typedLen);
+            return (
+              <div key={li} style={{ minHeight: "1em" }}>
                 {parts.map((p, pi) => (
                   <span key={pi} style={p.accent ? { color: theme.onPrimary, background: theme.accent } : undefined}>
                     {p.text}
                   </span>
                 ))}
-                {li === cursorLine && <TypeCursor frame={frame} color={theme.primary} />}
+                {li === cursorLine && shown < total && <TypeCursor frame={frame} color={theme.primary} />}
+                {rest && <span style={{ visibility: "hidden" }}>{rest}</span>}
               </div>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     );
@@ -308,10 +312,20 @@ export const KineticText: React.FC<{
   );
 };
 
-/** Zero-width blinking cursor: blinking never changes line width, so nothing reflows. */
+/** Zero-width smooth pulse cursor: never reflows lines or strobes harshly. */
 export const TypeCursor: React.FC<{ frame: number; color: string }> = ({ frame, color }) => (
   <span style={{ position: "relative", display: "inline-block", width: 0 }}>
-    <span style={{ position: "absolute", left: "0.06em", bottom: 0, color, opacity: Math.floor(frame / 8) % 2 === 0 ? 1 : 0 }}>▌</span>
+    <span
+      style={{
+        position: "absolute",
+        left: "0.06em",
+        bottom: 0,
+        color,
+        opacity: 0.45 + 0.55 * Math.abs(Math.sin((frame / 15) * Math.PI)),
+      }}
+    >
+      ▌
+    </span>
   </span>
 );
 

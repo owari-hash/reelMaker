@@ -2,13 +2,13 @@ import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { TransitionSeries, type TransitionTiming } from "@remotion/transitions";
 import { MediaBackdrop, Grain, ThemeBackground } from "./backgrounds";
-import { ReelProvider, useTheme } from "./context";
+import { ReelProvider, SceneInfoProvider, useTheme } from "./context";
 import { loadReelFonts } from "./fonts";
 import { BrandBar, Captions, Progress } from "./overlays";
 import { buildCaptionCues, layoutReel, voiceWindows } from "./resolve";
 import { Compare, Features, Stat, Steps } from "./scenes/DataScenes";
 import { Code, Media, Phone } from "./scenes/MediaScenes";
-import { Charge, Connect, IconHero, MapScene_ } from "./scenes/IllustratedScenes";
+import { Charge, Connect, IconHero, MapScene_, Status } from "./scenes/IllustratedScenes";
 import { Cta, Hook, Quote, Statement } from "./scenes/TextScenes";
 import { resolveTheme } from "./themes";
 import { buildTransition, pickTransition } from "./transitions";
@@ -48,20 +48,24 @@ const SceneBody: React.FC<{ scene: Scene }> = ({ scene }) => {
       return <MapScene_ scene={scene} />;
     case "charge":
       return <Charge scene={scene} />;
+    case "status":
+      return <Status scene={scene} />;
     default:
       return null;
   }
 };
 
 /** One scene with its own copy of the background, so transitions move whole panels. */
-const SceneShell: React.FC<{ scene: Scene; index: number; startFrame: number }> = ({ scene, index, startFrame }) => {
+const SceneShell: React.FC<{ scene: Scene; index: number; total: number; startFrame: number }> = ({ scene, index, total, startFrame }) => {
   const frame = useCurrentFrame();
   return (
-    <AbsoluteFill style={{ overflow: "hidden" }}>
-      <ThemeBackground absFrame={startFrame + frame} index={index} />
-      {scene.backdrop && scene.type !== "media" && <MediaBackdrop src={scene.backdrop} dim={0.7} blur={4} />}
-      <SceneBody scene={scene} />
-    </AbsoluteFill>
+    <SceneInfoProvider index={index} total={total}>
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        <ThemeBackground absFrame={startFrame + frame} index={index} />
+        {scene.backdrop && scene.type !== "media" && <MediaBackdrop src={scene.backdrop} dim={0.7} blur={4} />}
+        <SceneBody scene={scene} />
+      </AbsoluteFill>
+    </SceneInfoProvider>
   );
 };
 
@@ -101,7 +105,7 @@ export const Reel: React.FC<ReelProps> = ({ spec, resolved }) => {
               <React.Fragment key={i}>
                 {tr && <TransitionSeries.Transition presentation={tr.presentation} timing={withFrames(tr.timing, r.transitionFrames[i])} />}
                 <TransitionSeries.Sequence durationInFrames={r.sceneFrames[i]}>
-                  <SceneShell scene={scene} index={i} startFrame={r.sceneStarts[i]} />
+                  <SceneShell scene={scene} index={i} total={spec.scenes.length} startFrame={r.sceneStarts[i]} />
                 </TransitionSeries.Sequence>
               </React.Fragment>
             );

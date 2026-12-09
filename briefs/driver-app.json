@@ -1,0 +1,100 @@
+{
+  "id": "driver-app",
+  "title": "Eplug аппликейшн",
+  "script": "[warm] Цахилгаан машинаа цэнэглэх гэж цаг алдаж, сэтгэл зовох үе ард хоцорлоо. [confident] И-плаг аппликейшн танд хамгийн ойрхон байрлах сул цэнэглэгчийг хормын дотор олж өгнө. Цэнэглэгчийн төлөв, хүчин чадал, үнийн мэдээллийг бодит цагийн горимоор хянаж, ганц товшилтоор цэнэглэлтээ эхлүүлээрэй. [cheerful] Тооцоогоо {QPay-ээр|кью пэй-ээр} шуурхай хийгээд, аяллаа саадгүй үргэлжлүүлээрэй. [excited] И-плаг — замын тань найдвартай хамтрагч!",
+  "voice": {
+    "model": "eleven_v4",
+    "stability": 0.32,
+    "similarity": 0.56
+  },
+  "replace": {
+    "И-плаг": "Eplug"
+  },
+  "brand": {
+    "name": "Eplug",
+    "logo": "eplug-mark.png",
+    "url": "eplug.mn"
+  },
+  "music": {
+    "src": "eplug-sfx.wav",
+    "volume": 0.16,
+    "duck": 0.45
+  },
+  "themes": [
+    "electric",
+    "bold",
+    "clean",
+    "midnight",
+    "sunset",
+    "terminal"
+  ],
+  "scenes": [
+    {
+      "type": "icon",
+      "title": "Цаг *хэмнэ*",
+      "icon": "clock",
+      "orbit": [
+        "bolt",
+        "car",
+        "battery",
+        "pin"
+      ]
+    },
+    {
+      "cue": "И-плаг аппликейшн",
+      "type": "map",
+      "title": "Хамгийн *ойр*",
+      "badge": "Сул"
+    },
+    {
+      "cue": "Цэнэглэгчийн төлөв",
+      "type": "status",
+      "title": "Бодит *цагт*",
+      "rows": [
+        {
+          "icon": "bolt",
+          "label": "Төлөв",
+          "value": "Сул",
+          "live": true
+        },
+        {
+          "icon": "battery",
+          "label": "Чадал",
+          "value": "120 кВт"
+        },
+        {
+          "icon": "wallet",
+          "label": "Үнэ",
+          "value": "Ил тод"
+        }
+      ]
+    },
+    {
+      "cue": "ганц товшилтоор",
+      "type": "charge",
+      "title": "Нэг *товшилт*"
+    },
+    {
+      "cue": "Тооцоогоо",
+      "type": "icon",
+      "title": "*QPay* шуурхай",
+      "icon": "qr",
+      "orbit": [
+        "wallet",
+        "card",
+        "check"
+      ]
+    },
+    {
+      "cue": "И-плаг",
+      "type": "cta",
+      "title": "Замын тань *хамтрагч*",
+      "contacts": [
+        { "icon": "phone", "text": "8888-7207" },
+        { "icon": "phone", "text": "7707-2707" },
+        { "icon": "mail", "text": "info@eplug.mn" }
+      ],
+      "url": "eplug.mn"
+    }
+  ]
+}

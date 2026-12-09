@@ -1,45 +1,21 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { useTheme } from "../context";
 import { Glyph } from "../glyphs";
-import { Kicker, KineticText, fitText } from "../text";
 import { alpha, type Theme } from "../themes";
-import type { ChargeScene, ConnectScene, IconName, IconScene, MapScene } from "../types";
-import { BOX, IconBadge } from "./layout";
+import type { ChargeScene, ConnectScene, IconName, IconScene, MapScene, StatusScene } from "../types";
+import { IconBadge } from "./layout";
+import { SceneLayout } from "./SceneLayout";
 
 /**
  * Illustrated scenes: one short label up top, a big animated picture below.
  * The subtitles carry the full sentence, so the screen only needs the idea.
  */
 
-const LABEL_H = 300;
-
-const Label: React.FC<{ title: string; kicker?: string }> = ({ title, kicker }) => {
-  const t = useTheme();
-  const size = fitText(title, t, { maxWidth: BOX.width, maxHeight: LABEL_H - (kicker ? 70 : 0), max: 150 });
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: BOX.top,
-        left: BOX.x,
-        width: BOX.width,
-        height: LABEL_H,
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "flex-end",
-        gap: 20,
-      }}
-    >
-      {kicker && <Kicker text={kicker} align="center" />}
-      <KineticText text={title} size={size} align="center" delay={2} stagger={4} />
-    </div>
-  );
-};
-
-/** Visual area under the label, in absolute 1080x1920 coordinates. */
-const STAGE = { top: BOX.top + LABEL_H + 40, bottom: 1430 } as const;
-const STAGE_CY = (STAGE.top + STAGE.bottom) / 2;
+/** Visuals draw on the layout's 1080x900 canvas (see SceneLayout). */
+const CW = 1080;
+const CH = 900;
+const CY = CH / 2;
 
 const popAt = (frame: number, fps: number, start: number, damping = 12) =>
   spring({ frame: frame - start, fps, config: { damping, stiffness: 160 } });
@@ -62,8 +38,8 @@ export const Connect: React.FC<{ scene: ConnectScene }> = ({ scene }) => {
   const { fps } = useVideoConfig();
   const nodes = (scene.nodes?.length ? scene.nodes : DEFAULT_NODES).slice(0, 8);
   const cx = 540;
-  const cy = STAGE_CY;
-  const R = 350;
+  const cy = CY;
+  const R = 330;
   const hub = popAt(frame, fps, 0, 10);
   const spin = frame * 0.6;
 
@@ -72,10 +48,9 @@ export const Connect: React.FC<{ scene: ConnectScene }> = ({ scene }) => {
     return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R * 0.92 };
   });
 
-  return (
-    <AbsoluteFill>
-      <Label title={scene.title} kicker={scene.kicker} />
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+  const visual = (
+    <>
+      <svg width={CW} height={CH} style={{ position: "absolute", inset: 0 }}>
         {pos.map((p, i) => {
           const start = 10 + i * 6;
           const len = Math.hypot(p.x - cx, p.y - cy);
@@ -185,8 +160,9 @@ export const Connect: React.FC<{ scene: ConnectScene }> = ({ scene }) => {
           </div>
         );
       })}
-    </AbsoluteFill>
+    </>
   );
+  return <SceneLayout title={scene.title} kicker={scene.kicker} visual={visual} />;
 };
 
 /* ------------------------------------------------------------------- icon */
@@ -197,7 +173,7 @@ export const IconHero: React.FC<{ scene: IconScene }> = ({ scene }) => {
   const { fps } = useVideoConfig();
   const orbit = (scene.orbit?.length ? scene.orbit : (["pin", "bolt", "wallet", "clock"] as IconName[])).slice(0, 6);
   const cx = 540;
-  const cy = STAGE_CY;
+  const cy = CY;
   const hero = popAt(frame, fps, 0, 9);
   const float = Math.sin(frame / 18) * 14;
 
@@ -234,11 +210,10 @@ export const IconHero: React.FC<{ scene: IconScene }> = ({ scene }) => {
     );
   };
 
-  return (
-    <AbsoluteFill>
-      <Label title={scene.title} kicker={scene.kicker} />
+  const visual = (
+    <>
       {/* orbit path */}
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      <svg width={CW} height={CH} style={{ position: "absolute", inset: 0 }}>
         <ellipse cx={cx} cy={cy} rx={380} ry={150} fill="none" stroke={alpha(t.primary, 0.25)} strokeWidth={3} strokeDasharray="6 14" opacity={hero} />
       </svg>
       {items.filter((it) => it.depth < 0.5).map(badge)}
@@ -282,18 +257,19 @@ export const IconHero: React.FC<{ scene: IconScene }> = ({ scene }) => {
           </div>
         );
       })}
-    </AbsoluteFill>
+    </>
   );
+  return <SceneLayout title={scene.title} kicker={scene.kicker} visual={visual} />;
 };
 
 /* -------------------------------------------------------------------- map */
 
-const MAP = { w: BOX.width, h: 1000 } as const;
+const MAP = { w: 936, h: CH } as const;
 const ROADS: string[] = [
   "M0 140 H936",
   "M0 380 H936",
   "M0 640 H936",
-  "M0 870 H936",
+  "M0 820 H936",
   "M160 0 V1000",
   "M470 0 V1000",
   "M770 0 V1000",
@@ -303,7 +279,7 @@ const USER = { x: 160, y: 640 };
 const STATIONS = [
   { x: 470, y: 380, nearest: true },
   { x: 770, y: 140 },
-  { x: 770, y: 870 },
+  { x: 770, y: 820 },
   { x: 900, y: 380 },
   { x: 160, y: 140 },
 ];
@@ -337,21 +313,20 @@ export const MapScene_: React.FC<{ scene: MapScene }> = ({ scene }) => {
   });
   const found = frame > routeStart + 24;
   const zoom = interpolate(frame, [routeStart, durationInFrames], [1, 1.18], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const mapTop = STAGE.top - 20;
-  const mapH = Math.min(MAP.h, STAGE.bottom - mapTop);
+  const mapTop = 0;
+  const mapH = MAP.h;
   const near = STATIONS[0];
 
   const roadColor = t.dark ? alpha(t.text, 0.09) : "#dfe6e1";
   const roadLine = t.dark ? alpha(t.text, 0.05) : "#ffffff";
   const cardBg = t.name === "bold" ? "#0a0a0a" : t.dark ? alpha(t.bg2, 0.92) : "#f9fbfa";
 
-  return (
-    <AbsoluteFill>
-      <Label title={scene.title} kicker={scene.kicker} />
+  const visual = (
+    <>
       <div
         style={{
           position: "absolute",
-          left: BOX.x,
+          left: (CW - MAP.w) / 2,
           top: mapTop,
           width: MAP.w,
           height: mapH,
@@ -447,8 +422,9 @@ export const MapScene_: React.FC<{ scene: MapScene }> = ({ scene }) => {
             })()}
         </div>
       </div>
-    </AbsoluteFill>
+    </>
   );
+  return <SceneLayout title={scene.title} kicker={scene.kicker} visual={visual} />;
 };
 
 /* ----------------------------------------------------------------- charge */
@@ -498,7 +474,7 @@ export const Charge: React.FC<{ scene: ChargeScene }> = ({ scene }) => {
     easing: Easing.out(Easing.quad),
   });
   const charging = frame > chargeStart;
-  const ground = STAGE.bottom - 120;
+  const ground = CH - 100;
   const carY = ground - 225 * S;
   const port = { x: carX + 545 * S, y: carY + 112 * S };
   const post = { x: 860, y: ground - 460, w: 130, h: 460 };
@@ -509,12 +485,11 @@ export const Charge: React.FC<{ scene: ChargeScene }> = ({ scene }) => {
   const glass = t.dark ? "#1b2a33" : "#a9c4cf";
 
   const meterW = 720;
-  const meterTop = STAGE.top + 10;
+  const meterTop = 20;
   const pct = Math.round(fill * 100);
 
-  return (
-    <AbsoluteFill>
-      <Label title={scene.title} kicker={scene.kicker} />
+  const visual = (
+    <>
 
       {/* battery meter */}
       <div style={{ position: "absolute", left: 540 - meterW / 2, top: meterTop, width: meterW, display: "flex", alignItems: "center", gap: 26 }}>
@@ -546,7 +521,7 @@ export const Charge: React.FC<{ scene: ChargeScene }> = ({ scene }) => {
         <div style={{ fontFamily: t.display, fontWeight: 900, fontSize: 104, color: t.text, minWidth: 250, fontVariantNumeric: "tabular-nums" }}>{pct}%</div>
       </div>
 
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+      <svg width={CW} height={CH} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
         {/* ground + shadow */}
         <line x1={0} y1={ground + 48} x2={1080} y2={ground + 48} stroke={alpha(t.text, 0.15)} strokeWidth={4} />
         <ellipse cx={carX + 310 * S} cy={ground + 50} rx={300 * S} ry={20} fill="rgba(0,0,0,0.3)" />
@@ -593,6 +568,80 @@ export const Charge: React.FC<{ scene: ChargeScene }> = ({ scene }) => {
           <Wheel cx={468} cy={178} rot={wheelRot} t={t} />
         </g>
       </svg>
-    </AbsoluteFill>
+    </>
   );
+  return <SceneLayout title={scene.title} kicker={scene.kicker} visual={visual} />;
+};
+
+/* ----------------------------------------------------------------- status */
+
+export const Status: React.FC<{ scene: StatusScene }> = ({ scene }) => {
+  const t = useTheme();
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const rows = scene.rows.slice(0, 4);
+  const card = popAt(frame, fps, 0, 16);
+  const rowH = 168;
+  const cardW = 900;
+  const cardH = rows.length * rowH + 140;
+  const panelBg = t.name === "bold" ? "#0a0a0a" : t.dark ? alpha(t.bg2, 0.9) : "#ffffff";
+
+  const visual = (
+    <div
+      style={{
+        position: "absolute",
+        left: (CW - cardW) / 2,
+        top: (CH - cardH) / 2,
+        width: cardW,
+        height: cardH,
+        borderRadius: t.radius,
+        background: panelBg,
+        border: `2px solid ${t.surfaceBorder}`,
+        boxShadow: t.dark ? "0 40px 90px rgba(0,0,0,0.5)" : "0 30px 70px rgba(10,40,25,0.12)",
+        padding: "34px 44px",
+        opacity: card,
+        transform: `translateY(${(1 - card) * 100}px) scale(${0.92 + 0.08 * card})`,
+      }}
+    >
+      {/* header: live dot */}
+      <div style={{ display: "flex", alignItems: "center", gap: 16, height: 60 }}>
+        <div style={{ position: "relative", width: 22, height: 22 }}>
+          <div style={{ position: "absolute", inset: 0, borderRadius: 99, background: "#22c55e", transform: `scale(${1 + ((frame % 30) / 30) * 1.6})`, opacity: 1 - (frame % 30) / 30 }} />
+          <div style={{ position: "absolute", inset: 0, borderRadius: 99, background: "#22c55e" }} />
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{ width: 70 + i * 30, height: 14, borderRadius: 7, background: alpha(t.text, 0.12) }} />
+          ))}
+        </div>
+      </div>
+      {rows.map((r, i) => {
+        const p = popAt(frame, fps, 10 + i * 9, 13);
+        const sweep = interpolate(frame, [12 + i * 9, 30 + i * 9], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        return (
+          <div
+            key={i}
+            style={{
+              height: rowH,
+              display: "flex",
+              alignItems: "center",
+              gap: 30,
+              borderTop: `2px solid ${alpha(t.text, 0.08)}`,
+              opacity: p,
+              transform: `translateX(${(1 - p) * 80}px)`,
+            }}
+          >
+            <IconBadge name={r.icon ?? "bolt"} size={104} />
+            <div style={{ flex: 1, fontFamily: t.body, fontWeight: 700, fontSize: 44, color: t.muted }}>{r.label}</div>
+            <div style={{ position: "relative", fontFamily: t.display, fontWeight: Math.min(800, t.displayWeight), fontSize: 64, color: t.name === "bold" ? t.accent : t.text, whiteSpace: "nowrap" }}>
+              {r.value}
+              <div style={{ position: "absolute", left: 0, right: 0, bottom: -6, height: 6, borderRadius: 3, background: t.primary, transform: `scaleX(${sweep})`, transformOrigin: "left" }} />
+            </div>
+            {r.live && <div style={{ width: 18, height: 18, borderRadius: 99, background: "#22c55e", boxShadow: "0 0 16px #22c55e", opacity: 0.5 + 0.5 * Math.abs(Math.sin(frame / 8)) }} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+  return <SceneLayout title={scene.title} kicker={scene.kicker} visual={visual} />;
 };

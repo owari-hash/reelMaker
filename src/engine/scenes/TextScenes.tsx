@@ -1,11 +1,12 @@
 import React from "react";
-import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { Img, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { useReel, useTheme } from "../context";
 import { Glyph } from "../glyphs";
 import { BodyText, Kicker, KineticText, fitText } from "../text";
 import { alpha } from "../themes";
 import type { CtaScene, HookScene, QuoteScene, StatementScene } from "../types";
 import { BOX, Drift, IconBadge, SceneFrame, usePop } from "./layout";
+import { SceneLayout } from "./SceneLayout";
 
 /** Expanding rings on scene start — a visual "hit" for the opening beat. */
 const Shockwave: React.FC<{ y: number }> = ({ y }) => {
@@ -40,46 +41,26 @@ const Shockwave: React.FC<{ y: number }> = ({ y }) => {
 
 export const Hook: React.FC<{ scene: HookScene }> = ({ scene }) => {
   const t = useTheme();
-  const center = t.name === "clean" || t.name === "midnight";
-  const align = center ? "center" : "left";
-  const size = fitText(scene.title, t, { maxWidth: BOX.width, maxHeight: 820, max: 210 });
   return (
-    <Drift amount={0.06}>
-      <Shockwave y={820} />
-      <SceneFrame align={align} gap={44}>
-        {scene.kicker && <Kicker text={scene.kicker} align={align} delay={0} />}
-        {/* Lands fast: the first frames double as the platform thumbnail. */}
-        <KineticText text={scene.title} size={size} align={align} delay={0} stagger={3} />
-        {scene.subtitle && <BodyText text={scene.subtitle} align={align} delay={16} size={46} />}
-      </SceneFrame>
+    <Drift amount={0.05}>
+      {t.layout === "stage" && <Shockwave y={820} />}
+      <SceneLayout title={scene.title} kicker={scene.kicker} subtitle={scene.subtitle} />
     </Drift>
   );
 };
 
 export const Statement: React.FC<{ scene: StatementScene }> = ({ scene }) => {
-  const t = useTheme();
-  const center = t.name === "clean" || t.name === "midnight" || t.name === "sunset";
-  const align = center ? "center" : "left";
-  const size = fitText(scene.title, t, { maxWidth: BOX.width, maxHeight: 640, max: 150 });
-  const pop = usePop(0);
+  const pop = usePop(0, { damping: 9, stiffness: 140 });
+  const visual = scene.icon ? (
+    <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ transform: `scale(${pop}) rotate(${interpolate(pop, [0, 1], [-25, 0])}deg)` }}>
+        <IconBadge name={scene.icon} size={360} pulse />
+      </div>
+    </div>
+  ) : undefined;
   return (
     <Drift amount={0.04}>
-      <SceneFrame align={align} gap={40}>
-        {scene.icon && (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: center ? "center" : "flex-start",
-              transform: `scale(${pop}) rotate(${interpolate(pop, [0, 1], [-25, 0])}deg)`,
-            }}
-          >
-            <IconBadge name={scene.icon} size={150} pulse />
-          </div>
-        )}
-        {scene.kicker && <Kicker text={scene.kicker} align={align} delay={4} />}
-        <KineticText text={scene.title} size={size} align={align} delay={8} stagger={3} />
-        {scene.body && <BodyText text={scene.body} align={align} delay={20} size={44} />}
-      </SceneFrame>
+      <SceneLayout title={scene.title} kicker={scene.kicker} subtitle={visual ? undefined : scene.body} visual={visual} />
     </Drift>
   );
 };
@@ -138,22 +119,24 @@ export const Quote: React.FC<{ scene: QuoteScene }> = ({ scene }) => {
   );
 };
 
-export const Cta: React.FC<{ scene: CtaScene }> = ({ scene }) => {
+/** End card visual: logo, then contacts (or url), then an optional button. */
+const CtaVisual: React.FC<{ scene: CtaScene }> = ({ scene }) => {
   const t = useTheme();
   const { spec } = useReel();
   const frame = useCurrentFrame();
   const logoPop = usePop(0, { damping: 11, stiffness: 120 });
-  const btn = usePop(26, { damping: 12, stiffness: 140 });
-  const size = fitText(scene.title, t, { maxWidth: BOX.width, maxHeight: 520, max: 150 });
   const logo = spec.brand?.logo;
+  const contacts = scene.contacts ?? [];
+  const url = contacts.length ? undefined : scene.url ?? spec.brand?.url;
   const nudge = Math.sin(frame / 5) * 8;
-  const breathe = 1 + Math.sin(frame / 9) * 0.025;
-  const url = scene.url ?? spec.brand?.url;
+  const btn = usePop(20, { damping: 12, stiffness: 140 });
+  const chipBg = t.name === "bold" ? t.accent : t.dark ? alpha("#ffffff", 0.1) : "#ffffff";
+  const chipInk = t.name === "bold" ? t.onPrimary : t.text;
 
   return (
-    <SceneFrame align="center" gap={46}>
+    <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 44 }}>
       {logo && (
-        <div style={{ position: "relative", width: 220, height: 220, transform: `scale(${logoPop})` }}>
+        <div style={{ position: "relative", width: 230, height: 230, transform: `scale(${logoPop})` }}>
           {[0, 1].map((i) => {
             const r = ((frame + i * 22) % 44) / 44;
             return (
@@ -162,10 +145,10 @@ export const Cta: React.FC<{ scene: CtaScene }> = ({ scene }) => {
                 style={{
                   position: "absolute",
                   inset: 0,
-                  borderRadius: t.radius === 0 ? 0 : 60,
+                  borderRadius: t.radius === 0 ? 0 : 64,
                   border: `4px solid ${t.primary}`,
-                  transform: `scale(${1 + r * 0.7})`,
-                  opacity: (1 - r) * 0.8,
+                  transform: `scale(${1 + r * 0.6})`,
+                  opacity: (1 - r) * 0.7,
                 }}
               />
             );
@@ -173,56 +156,85 @@ export const Cta: React.FC<{ scene: CtaScene }> = ({ scene }) => {
           <Img
             src={staticFile(logo)}
             style={{
-              width: 220,
-              height: 220,
-              borderRadius: t.radius === 0 ? 0 : 60,
+              width: 230,
+              height: 230,
+              borderRadius: t.radius === 0 ? 0 : 64,
               boxShadow: t.glow ? `0 0 80px ${alpha(t.primary, 0.6)}` : "0 30px 60px rgba(0,0,0,0.3)",
               transform: `rotate(${interpolate(logoPop, [0, 1], [-90, 0])}deg)`,
             }}
           />
         </div>
       )}
-      {scene.kicker && <Kicker text={scene.kicker} align="center" delay={6} />}
-      <KineticText text={scene.title} size={size} align="center" delay={10} stagger={3} />
-      {scene.subtitle && <BodyText text={scene.subtitle} align="center" delay={20} size={42} />}
+      {contacts.map((c, i) => {
+        const p = usePopAt(frame, 14 + i * 8);
+        return (
+          <div
+            key={i}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 24,
+              padding: "26px 44px 26px 30px",
+              borderRadius: t.radius === 0 ? 0 : 999,
+              background: chipBg,
+              border: t.name === "bold" ? "none" : `3px solid ${alpha(t.primary, 0.55)}`,
+              boxShadow: t.dark ? "0 20px 50px rgba(0,0,0,0.35)" : "0 18px 40px rgba(10,40,25,0.1)",
+              opacity: p,
+              transform: `translateY(${(1 - p) * 50}px) scale(${0.8 + 0.2 * p})`,
+            }}
+          >
+            <div
+              style={{
+                width: 84,
+                height: 84,
+                borderRadius: t.radius === 0 ? 0 : 999,
+                background: t.name === "bold" ? t.onPrimary : t.primary,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <Glyph name={c.icon ?? "phone"} size={46} color={t.name === "bold" ? t.accent : t.onPrimary} />
+            </div>
+            <span style={{ fontFamily: t.name === "terminal" ? t.mono : t.body, fontWeight: 900, fontSize: 64, color: chipInk, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>
+              {c.text}
+            </span>
+          </div>
+        );
+      })}
       {scene.button && (
         <div
           style={{
             display: "inline-flex",
             alignItems: "center",
             gap: 22,
-            padding: "34px 60px",
+            padding: "30px 56px",
             borderRadius: t.radius === 0 ? 0 : 999,
             background: t.name === "bold" ? t.accent : t.primary,
             color: t.onPrimary,
             fontFamily: t.body,
             fontWeight: 900,
-            fontSize: 50,
-            boxShadow: t.glow ? `0 0 70px ${alpha(t.primary, 0.6)}` : "0 24px 50px rgba(0,0,0,0.25)",
-            transform: `scale(${btn * breathe})`,
-            textTransform: t.uppercase ? "uppercase" : "none",
+            fontSize: 48,
+            transform: `scale(${btn})`,
           }}
         >
           {scene.button}
           <span style={{ transform: `translateX(${nudge}px)` }}>
-            <Glyph name="arrow" size={54} color={t.onPrimary} strokeWidth={3} />
+            <Glyph name="arrow" size={50} color={t.onPrimary} strokeWidth={3} />
           </span>
         </div>
       )}
       {url && (
-        <div
-          style={{
-            fontFamily: t.name === "terminal" ? t.mono : t.body,
-            fontWeight: 800,
-            fontSize: 48,
-            letterSpacing: "0.04em",
-            color: t.name === "bold" ? t.text : t.primary,
-            opacity: btn,
-          }}
-        >
+        <div style={{ fontFamily: t.name === "terminal" ? t.mono : t.body, fontWeight: 800, fontSize: 56, letterSpacing: "0.04em", color: t.name === "bold" ? t.text : t.primary, opacity: btn }}>
           {url}
         </div>
       )}
-    </SceneFrame>
+    </div>
   );
 };
+
+const usePopAt = (frame: number, start: number) => spring({ frame: frame - start, fps: 30, config: { damping: 14, stiffness: 150 } });
+
+export const Cta: React.FC<{ scene: CtaScene }> = ({ scene }) => (
+  <SceneLayout title={scene.title} kicker={scene.kicker} visual={<CtaVisual scene={scene} />} />
+);

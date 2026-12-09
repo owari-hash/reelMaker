@@ -25,3 +25,14 @@ export const useReel = (): ReelContextValue => {
 };
 
 export const useTheme = (): Theme => useReel().theme;
+
+/** Which scene is rendering, for layouts that number their scenes (01 / 05). */
+const SceneInfoContext = createContext<{ index: number; total: number }>({ index: 0, total: 1 });
+
+export const SceneInfoProvider: React.FC<{ index: number; total: number; children: React.ReactNode }> = ({
+  index,
+  total,
+  children,
+}) => <SceneInfoContext.Provider value={{ index, total }}>{children}</SceneInfoContext.Provider>;
+
+export const useSceneInfo = () => useContext(SceneInfoContext);

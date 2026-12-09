@@ -1,0 +1,80 @@
+{
+  "id": "eplug-freedom",
+  "title": "Ирээдүйн цэнэгийг өнөөдөр асаа",
+  "script": "[warm] Хотын хэмнэлд цахилгаан машинаар саадгүй зорчих эрх чөлөөг мэдэр. [confident] И-плаг танд хамгийн ойр байрлах хурдан цэнэглэгчийг хормын дотор илрүүлж, зам товчилно. [calm] Бодит цагийн хүчин чадал, ил тод үнэ, найдвартай холболт бүгд таны гарт. [excited] И-плаг — ирээдүйн цэнэгийг өнөөдөр асаая.",
+  "voice": {
+    "model": "eleven_v4",
+    "stability": 0.35,
+    "similarity": 0.6
+  },
+  "replace": {
+    "И-плаг": "Eplug"
+  },
+  "brand": {
+    "name": "Eplug",
+    "logo": "eplug-mark.png",
+    "url": "eplug.mn"
+  },
+  "music": {
+    "src": "eplug-sfx.wav",
+    "volume": 0.16,
+    "duck": 0.45
+  },
+  "themes": [
+    "electric",
+    "bold",
+    "clean",
+    "midnight",
+    "sunset",
+    "terminal"
+  ],
+  "scenes": [
+    {
+      "type": "hook",
+      "kicker": "ЦАХИЛГААН ХӨДӨЛГӨӨН",
+      "title": "Зорчих *эрх чөлөө*",
+      "subtitle": "Хотын хэмнэлд саадгүй аялал"
+    },
+    {
+      "cue": "И-плаг танд",
+      "type": "map",
+      "title": "Хамгийн *ойр* цэг",
+      "badge": "Сул"
+    },
+    {
+      "cue": "Бодит цагийн",
+      "type": "connect",
+      "title": "Нэгдсэн *сүлжээ*",
+      "from": "Апп",
+      "to": "Станц"
+    },
+    {
+      "cue": "найдвартай холболт",
+      "type": "charge",
+      "title": "Хурдан *цэнэг*"
+    },
+    {
+      "cue": "И-плаг —",
+      "type": "icon",
+      "title": "Ухаалаг *шийдэл*",
+      "icon": "bolt",
+      "orbit": [
+        "car",
+        "battery",
+        "pin",
+        "check"
+      ]
+    },
+    {
+      "cue": "өнөөдөр асаая",
+      "type": "cta",
+      "title": "Хамтран *ажиллах* санал",
+      "contacts": [
+        { "icon": "phone", "text": "8888-7207" },
+        { "icon": "phone", "text": "7707-2707" },
+        { "icon": "mail", "text": "info@eplug.mn" }
+      ],
+      "url": "eplug.mn"
+    }
+  ]
+}

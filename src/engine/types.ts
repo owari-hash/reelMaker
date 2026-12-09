@@ -213,7 +213,16 @@ export interface ChargeScene extends SceneBase {
   percent?: number;
 }
 
+/** Live dashboard card: rows of icon + label + value tick in one by one. */
+export interface StatusScene extends SceneBase {
+  type: "status";
+  title: string;
+  kicker?: string;
+  rows: { icon?: IconName; label: string; value: string; live?: boolean }[];
+}
+
 export type Scene =
+  | StatusScene
   | ConnectScene
   | IconScene
   | MapScene
