@@ -1,0 +1,121 @@
+{
+  "id": "eplug-network",
+  "title": "Eplug нэгдсэн сүлжээ",
+  "script": "[warm] Бид цахилгаан автомашины цэнэглэлтийг танд илүү ойр, илүү хялбар болгож байна. [confident] {Eplug|И-плаг} платформ нь төрөл бүрийн цэнэглэх станц болон платформуудыг нэгтгэн, нэгдсэн сүлжээнд холбож байна. Ингэснээр та жолооч өөрийн ашигладаг дурын аппликейшнээр дамжуулан, өөрт хамгийн ойр байрлах цэнэглэгч төхөөрөмжийг сонгон автомашинаа цэнэглэх боломжтой боллоо. [excited] Нэг сүлжээ. Илүү олон сонголт. Илүү хялбар цэнэглэлт. [warm] {Eplug|И-плаг} – Цэнэглэх эрх чөлөөг танд.",
+  "voice": {
+    "model": "eleven_v4",
+    "stability": 0.32,
+    "similarity": 0.56
+  },
+  "replace": {
+    "И-плаг": "Eplug"
+  },
+  "brand": {
+    "name": "Eplug",
+    "logo": "eplug-mark.png",
+    "url": "eplug.mn"
+  },
+  "music": {
+    "src": "eplug-sfx.wav",
+    "volume": 0.16,
+    "duck": 0.45
+  },
+  "themes": [
+    "electric",
+    "bold",
+    "clean",
+    "midnight",
+    "sunset",
+    "terminal"
+  ],
+  "scenes": [
+    {
+      "type": "icon",
+      "title": "Илүү *ойр*",
+      "icon": "bolt",
+      "orbit": [
+        "car",
+        "pin",
+        "plug",
+        "battery"
+      ]
+    },
+    {
+      "cue": "платформ нь",
+      "type": "connect",
+      "title": "Нэгдсэн *сүлжээ*",
+      "center": "bolt",
+      "nodes": [
+        {
+          "icon": "plug"
+        },
+        {
+          "icon": "globe"
+        },
+        {
+          "icon": "code"
+        },
+        {
+          "icon": "pin"
+        },
+        {
+          "icon": "card"
+        },
+        {
+          "icon": "map"
+        }
+      ]
+    },
+    {
+      "cue": "Ингэснээр",
+      "type": "icon",
+      "title": "Дурын *апп*",
+      "icon": "phone",
+      "orbit": [
+        "code",
+        "globe",
+        "user",
+        "webhook"
+      ]
+    },
+    {
+      "cue": "өөрт хамгийн",
+      "type": "map",
+      "title": "Хамгийн *ойр*",
+      "badge": "Сул"
+    },
+    {
+      "cue": "автомашинаа цэнэглэх",
+      "type": "charge",
+      "title": "*Цэнэглэ*"
+    },
+    {
+      "cue": "Нэг сүлжээ",
+      "type": "hook",
+      "title": "Нэг *сүлжээ*"
+    },
+    {
+      "cue": "Eplug",
+      "type": "hook",
+      "title": "Цэнэглэх *эрх чөлөө*"
+    },
+    {
+      "cue": "Холбоо барих",
+      "type": "cta",
+      "title": "Холбоо *барих*",
+      "contacts": [
+        {
+          "icon": "phone",
+          "text": "8888-7207"
+        },
+        {
+          "icon": "mail",
+          "text": "info@eplug.mn"
+        }
+      ]
+    }
+  ],
+  "outro": {
+    "script": "[warm] Холбоо барих: {8888-7207|наян найм, наян найм, далан хоёр, тэг долоо}, {info@eplug.mn|инфо эт и-плаг цэг эм эн}."
+  }
+}

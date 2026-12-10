@@ -397,6 +397,15 @@ async function main() {
     cursorSay = at + 1;
   }
 
+  // Lone punctuation tokens ("–", "—") ride along with the word before them.
+  words = words.reduce((acc, w) => {
+    if (acc.length && /^[\p{P}\p{S}]+$/u.test(w.text)) {
+      const prev = acc[acc.length - 1];
+      acc[acc.length - 1] = { ...prev, text: `${prev.text} ${w.text}`, end: w.end };
+    } else acc.push(w);
+    return acc;
+  }, []);
+
   // 3. Captions. `replace` fixes display spellings (e.g. "И-плаг" -> "Eplug") without
   // touching what the voice says.
   const replace = Object.entries(brief.replace ?? {});
