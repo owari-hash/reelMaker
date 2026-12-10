@@ -21,7 +21,7 @@ design and renders everything into its own folder:
 ```bash
 npm run produce -- briefs/partner-invite.json              # everything
 npm run produce -- briefs/partner-invite.json --no-render  # voice + captions + specs only
-npm run produce -- briefs/partner-invite.json --only=neon  # render one design
+npm run produce -- briefs/partner-invite.json neon         # render one design
 npm run voices                                              # list your ElevenLabs voice ids
 ```
 

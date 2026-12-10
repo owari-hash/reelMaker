@@ -1,7 +1,8 @@
 /**
  * One brief in, a folder of finished reels out.
  *
- *   node scripts/produce.mjs briefs/<id>.json [--no-render] [--force-voice] [--only=<design>]
+ *   node scripts/produce.mjs briefs/<id>.json [design] [--no-render] [--force-voice]
+ *   npm run produce -- briefs/<id>.json clean        (render just the "clean" design)
  *
  *  1. Voice: ElevenLabs TTS from `script` (or an existing `audio` file you made yourself).
  *  2. Word timings: ElevenLabs alignment. Offline fallback: estimated from pauses in the audio.
@@ -36,9 +37,12 @@ loadEnv();
 const args = process.argv.slice(2);
 const briefPath = args.find((a) => !a.startsWith("--"));
 const flag = (name) => args.includes(`--${name}`);
-const only = args.find((a) => a.startsWith("--only="))?.slice(7);
+// Design to render: `produce.mjs brief.json clean`. (`--only=` also works with plain node,
+// but npm has its own --only option and swallows it under `npm run`.)
+const positional = args.filter((a) => !a.startsWith("--"));
+const only = positional[1] ?? args.find((a) => a.startsWith("--only=") || a.startsWith("--design="))?.split("=")[1];
 if (!briefPath) {
-  console.error("usage: node scripts/produce.mjs briefs/<id>.json [--no-render] [--force-voice] [--only=<design>]");
+  console.error("usage: node scripts/produce.mjs briefs/<id>.json [design] [--no-render] [--force-voice]");
   process.exit(1);
 }
 
@@ -410,7 +414,11 @@ async function main() {
   // touching what the voice says.
   const replace = Object.entries(brief.replace ?? {});
   const display = (s) => replace.reduce((acc, [from, to]) => acc.split(from).join(to), s);
-  const cues = buildCues(words.map((w) => ({ ...w, text: display(w.text) })));
+  // The outro (contact details) has no subtitles unless the brief sets outro.captions: true;
+  // its words still count for scene cues.
+  const outroCfg = typeof brief.outro === "object" ? brief.outro : {};
+  const outroStart = brief.outro && outroCfg.captions !== true ? audioSeconds(path.join(publicDir, "main.mp3")) : Infinity;
+  const cues = buildCues(words.filter((w) => w.start < outroStart).map((w) => ({ ...w, text: display(w.text) })));
   fs.writeFileSync(path.join(prodDir, "captions.srt"), toSrt(cues));
   fs.writeFileSync(path.join(prodDir, "captions.json"), JSON.stringify(cues, null, 2));
   fs.copyFileSync(voiceFile, path.join(prodDir, "voice.mp3"));
@@ -464,6 +472,7 @@ async function main() {
     const res = spawnSync(process.execPath, [path.join(root, "scripts", "render.mjs"), `${id}-${name}`, out], { cwd: root, stdio: "inherit" });
     if (res.status !== 0) throw new Error(`render failed for ${name}`);
   }
+  if (only && !made.includes(only)) throw new Error(`No design "${only}". Designs: ${made.join(", ")}`);
   log(`done -> ${path.relative(root, prodDir)}`);
 }
 

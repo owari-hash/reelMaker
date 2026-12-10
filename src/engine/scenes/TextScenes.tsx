@@ -127,6 +127,7 @@ const CtaVisual: React.FC<{ scene: CtaScene }> = ({ scene }) => {
   const logoPop = usePop(0, { damping: 11, stiffness: 120 });
   const logo = spec.brand?.logo;
   const contacts = scene.contacts ?? [];
+  const logoSize = contacts.length ? 180 : 230;
   const url = contacts.length ? undefined : scene.url ?? spec.brand?.url;
   const nudge = Math.sin(frame / 5) * 8;
   const btn = usePop(20, { damping: 12, stiffness: 140 });
@@ -136,7 +137,7 @@ const CtaVisual: React.FC<{ scene: CtaScene }> = ({ scene }) => {
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 44 }}>
       {logo && (
-        <div style={{ position: "relative", width: 230, height: 230, transform: `scale(${logoPop})` }}>
+        <div style={{ position: "relative", width: logoSize, height: logoSize, transform: `scale(${logoPop})` }}>
           {[0, 1].map((i) => {
             const r = ((frame + i * 22) % 44) / 44;
             return (
@@ -156,9 +157,9 @@ const CtaVisual: React.FC<{ scene: CtaScene }> = ({ scene }) => {
           <Img
             src={staticFile(logo)}
             style={{
-              width: 230,
-              height: 230,
-              borderRadius: t.radius === 0 ? 0 : 64,
+              width: logoSize,
+              height: logoSize,
+              borderRadius: t.radius === 0 ? 0 : logoSize * 0.28,
               boxShadow: t.glow ? `0 0 80px ${alpha(t.primary, 0.6)}` : "0 30px 60px rgba(0,0,0,0.3)",
               transform: `rotate(${interpolate(logoPop, [0, 1], [-90, 0])}deg)`,
             }}
@@ -173,8 +174,8 @@ const CtaVisual: React.FC<{ scene: CtaScene }> = ({ scene }) => {
             style={{
               display: "flex",
               alignItems: "center",
-              gap: 24,
-              padding: "26px 44px 26px 30px",
+              gap: 28,
+              padding: "28px 52px 28px 30px",
               borderRadius: t.radius === 0 ? 0 : 999,
               background: chipBg,
               border: t.name === "bold" ? "none" : `3px solid ${alpha(t.primary, 0.55)}`,
@@ -185,8 +186,8 @@ const CtaVisual: React.FC<{ scene: CtaScene }> = ({ scene }) => {
           >
             <div
               style={{
-                width: 84,
-                height: 84,
+                width: 110,
+                height: 110,
                 borderRadius: t.radius === 0 ? 0 : 999,
                 background: t.name === "bold" ? t.onPrimary : t.primary,
                 display: "flex",
@@ -194,9 +195,9 @@ const CtaVisual: React.FC<{ scene: CtaScene }> = ({ scene }) => {
                 justifyContent: "center",
               }}
             >
-              <Glyph name={c.icon ?? "phone"} size={46} color={t.name === "bold" ? t.accent : t.onPrimary} />
+              <Glyph name={c.icon ?? "phone"} size={60} color={t.name === "bold" ? t.accent : t.onPrimary} />
             </div>
-            <span style={{ fontFamily: t.name === "terminal" ? t.mono : t.body, fontWeight: 900, fontSize: 64, color: chipInk, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: t.name === "terminal" ? t.mono : t.body, fontWeight: 900, fontSize: 84, color: chipInk, letterSpacing: "0.01em", whiteSpace: "nowrap" }}>
               {c.text}
             </span>
           </div>

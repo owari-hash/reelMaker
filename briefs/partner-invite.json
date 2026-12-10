@@ -6,7 +6,8 @@
   "voice": {
     "model": "eleven_v4",
     "stability": 0.32,
-    "similarity": 0.56
+    "similarity": 0.56,
+    "voiceId": "0R744tRXGQKQdJaUeugV"
   },
   "outro": {
     "script": "[warm] Холбоо барих: {8888-7207|наян найм, наян найм, далан хоёр, тэг долоо}, {info@eplug.mn|инфо эт и-плаг цэг эм эн}."
