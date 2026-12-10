@@ -3,7 +3,7 @@ import { Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig } 
 import { useTheme } from "../context";
 import { Glyph } from "../glyphs";
 import { alpha, type Theme } from "../themes";
-import type { ChargeScene, ConnectScene, IconName, IconScene, MapScene, StatusScene } from "../types";
+import type { ChargeScene, ConnectScene, DriveScene, IconName, IconScene, MapScene, PillarsScene, StatusScene } from "../types";
 import { IconBadge } from "./layout";
 import { SceneLayout } from "./SceneLayout";
 
@@ -429,149 +429,141 @@ export const MapScene_: React.FC<{ scene: MapScene }> = ({ scene }) => {
 
 /* ----------------------------------------------------------------- charge */
 
-const CAR_BODY =
-  "M30 170 L30 128 Q30 108 52 102 L150 88 L222 40 Q236 30 258 30 L405 30 Q432 30 452 48 L505 96 L560 106 Q588 112 588 140 L588 170 Q588 178 580 178 L520 178 A52 52 0 0 0 416 178 L204 178 A52 52 0 0 0 100 178 L38 178 Q30 178 30 170 Z";
-const CAR_WIN_1 = "M178 92 L236 50 Q246 44 260 44 L318 44 L318 92 Z";
-const CAR_WIN_2 = "M334 44 L402 44 Q422 44 436 58 L470 92 L334 92 Z";
-
-const Wheel: React.FC<{ cx: number; cy: number; rot: number; t: Theme }> = ({ cx, cy, rot, t }) => (
-  <g transform={`rotate(${rot} ${cx} ${cy})`}>
-    <circle cx={cx} cy={cy} r={44} fill="#111" />
-    <circle cx={cx} cy={cy} r={26} fill={t.dark ? "#cfd8dc" : "#9aa5ab"} />
-    {[0, 72, 144, 216, 288].map((a) => (
-      <line
-        key={a}
-        x1={cx}
-        y1={cy}
-        x2={cx + Math.cos((a * Math.PI) / 180) * 24}
-        y2={cy + Math.sin((a * Math.PI) / 180) * 24}
-        stroke="#333"
-        strokeWidth={5}
-        strokeLinecap="round"
-      />
-    ))}
-    <circle cx={cx} cy={cy} r={7} fill="#333" />
-  </g>
-);
-
+/** Battery ring fills while a plug connects and energy pulses run up the cable. */
 export const Charge: React.FC<{ scene: ChargeScene }> = ({ scene }) => {
   const t = useTheme();
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const target = scene.percent ?? 100;
-
-  // Car drives in, settles; cable connects; battery fills.
-  const drive = spring({ frame: frame - 2, fps, config: { damping: 18, stiffness: 60, mass: 1.2 } });
-  const S = 1.25; // car scale
-  const carX = interpolate(drive, [0, 1], [-900, 30]);
-  const wheelRot = interpolate(drive, [0, 1], [-720, 0]);
-  const plugAt = 24;
-  const cable = interpolate(frame, [plugAt, plugAt + 14], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const chargeStart = plugAt + 16;
-  const fill = interpolate(frame, [chargeStart, Math.max(chargeStart + 20, durationInFrames - 12)], [0.18, target / 100], {
+  const cx = 600;
+  const cy = CY - 20;
+  const R = 270;
+  const ring = popAt(frame, fps, 0, 14);
+  const plugIn = spring({ frame: frame - 6, fps, config: { damping: 14, stiffness: 90 } });
+  const chargeStart = 22;
+  const fill = interpolate(frame, [chargeStart, Math.max(chargeStart + 20, durationInFrames - 10)], [0.12, target / 100], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.quad),
   });
   const charging = frame > chargeStart;
-  const ground = CH - 100;
-  const carY = ground - 225 * S;
-  const port = { x: carX + 545 * S, y: carY + 112 * S };
-  const post = { x: 860, y: ground - 460, w: 130, h: 460 };
-  const cableFrom = { x: post.x, y: post.y + 200 };
-  const cablePath = `M${cableFrom.x} ${cableFrom.y} C ${cableFrom.x - 120} ${cableFrom.y + 40}, ${port.x + 110} ${port.y + 160}, ${port.x} ${port.y}`;
-  const cableLen = 420;
-  const body = t.dark ? "#eef2f3" : "#1d2a23";
-  const glass = t.dark ? "#1b2a33" : "#a9c4cf";
-
-  const meterW = 720;
-  const meterTop = 20;
+  const circ = 2 * Math.PI * R;
   const pct = Math.round(fill * 100);
+  // Plug sits at the lower left; the cable curves into the ring's left edge.
+  const plug = { x: interpolate(plugIn, [0, 1], [-260, 90]), y: CH - 150 };
+  const entry = { x: cx - R - 6, y: cy + 60 };
+  const cable = `M${plug.x + 70} ${plug.y} C ${plug.x + 260} ${plug.y}, ${entry.x - 160} ${entry.y + 120}, ${entry.x} ${entry.y}`;
+  const bez = (u: number) => {
+    const p0 = { x: plug.x + 70, y: plug.y };
+    const p1 = { x: plug.x + 260, y: plug.y };
+    const p2 = { x: entry.x - 160, y: entry.y + 120 };
+    const m = 1 - u;
+    return {
+      x: m * m * m * p0.x + 3 * m * m * u * p1.x + 3 * m * u * u * p2.x + u * u * u * entry.x,
+      y: m * m * m * p0.y + 3 * m * m * u * p1.y + 3 * m * u * u * p2.y + u * u * u * entry.y,
+    };
+  };
+  const pulse = charging ? 1 + Math.sin(frame / 5) * 0.04 : 1;
 
   const visual = (
     <>
-
-      {/* battery meter */}
-      <div style={{ position: "absolute", left: 540 - meterW / 2, top: meterTop, width: meterW, display: "flex", alignItems: "center", gap: 26 }}>
-        <div style={{ position: "relative", flex: 1, height: 130, borderRadius: t.radius === 0 ? 0 : 30, border: `6px solid ${t.text}`, padding: 10 }}>
-          <div
-            style={{
-              height: "100%",
-              width: `${fill * 100}%`,
-              borderRadius: t.radius === 0 ? 0 : 18,
-              background: `linear-gradient(90deg, ${t.primary}, ${t.accent})`,
-              boxShadow: t.glow ? `0 0 40px ${alpha(t.primary, 0.7)}` : undefined,
-              position: "relative",
-              overflow: "hidden",
-            }}
-          >
-            {charging && (
-              <div
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  background: `repeating-linear-gradient(110deg, transparent 0 30px, ${alpha("#ffffff", 0.25)} 30px 50px)`,
-                  transform: `translateX(${(frame * 4) % 80}px)`,
-                }}
-              />
-            )}
-          </div>
-          <div style={{ position: "absolute", right: -22, top: 30, width: 14, height: 38, borderRadius: 6, background: t.text }} />
-        </div>
-        <div style={{ fontFamily: t.display, fontWeight: 900, fontSize: 104, color: t.text, minWidth: 250, fontVariantNumeric: "tabular-nums" }}>{pct}%</div>
-      </div>
-
       <svg width={CW} height={CH} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-        {/* ground + shadow */}
-        <line x1={0} y1={ground + 48} x2={1080} y2={ground + 48} stroke={alpha(t.text, 0.15)} strokeWidth={4} />
-        <ellipse cx={carX + 310 * S} cy={ground + 50} rx={300 * S} ry={20} fill="rgba(0,0,0,0.3)" />
-
-        {/* charger post */}
-        <rect x={post.x} y={post.y} width={post.w} height={post.h} rx={t.radius === 0 ? 0 : 24} fill={t.name === "bold" ? "#0a0a0a" : t.dark ? t.bg2 : "#ffffff"} stroke={t.primary} strokeWidth={5} />
-        <rect x={post.x + 22} y={post.y + 30} width={post.w - 44} height={90} rx={12} fill={alpha(t.primary, charging ? 0.35 + 0.2 * Math.sin(frame / 5) : 0.15)} />
-        <g transform={`translate(${post.x + post.w / 2 - 26}, ${post.y + 48})`}>
-          <path d="M30 0 13 30h12l-3 24 20-32H30l2-22z" fill={t.primary} />
-        </g>
-
-        {/* cable */}
-        <path d={cablePath} fill="none" stroke="#111" strokeWidth={16} strokeLinecap="round" strokeDasharray={cableLen} strokeDashoffset={cable * cableLen} />
-        <path d={cablePath} fill="none" stroke={alpha(t.primary, 0.9)} strokeWidth={5} strokeLinecap="round" strokeDasharray={cableLen} strokeDashoffset={cable * cableLen} />
+        <defs>
+          <linearGradient id="chargeArc" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={t.primary} />
+            <stop offset="100%" stopColor={t.accent} />
+          </linearGradient>
+        </defs>
+        {/* glow */}
+        <circle cx={cx} cy={cy} r={R + 60} fill={alpha(t.primary, t.dark ? 0.12 : 0.07)} opacity={ring} />
+        {/* tick ring */}
+        {Array.from({ length: 48 }, (_, i) => {
+          const a = (i / 48) * Math.PI * 2 - Math.PI / 2;
+          const on = i / 48 <= fill;
+          return (
+            <line
+              key={i}
+              x1={cx + Math.cos(a) * (R + 34)}
+              y1={cy + Math.sin(a) * (R + 34)}
+              x2={cx + Math.cos(a) * (R + (i % 4 === 0 ? 58 : 48))}
+              y2={cy + Math.sin(a) * (R + (i % 4 === 0 ? 58 : 48))}
+              stroke={on ? t.primary : alpha(t.text, 0.15)}
+              strokeWidth={i % 4 === 0 ? 6 : 4}
+              strokeLinecap="round"
+              opacity={ring}
+            />
+          );
+        })}
+        {/* track + progress arc */}
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke={alpha(t.text, 0.1)} strokeWidth={44} opacity={ring} />
+        <circle
+          cx={cx}
+          cy={cy}
+          r={R}
+          fill="none"
+          stroke="url(#chargeArc)"
+          strokeWidth={44}
+          strokeLinecap="round"
+          strokeDasharray={`${circ * fill} ${circ}`}
+          transform={`rotate(-90 ${cx} ${cy})`}
+          style={t.glow ? { filter: `drop-shadow(0 0 18px ${alpha(t.primary, 0.8)})` } : undefined}
+          opacity={ring}
+        />
+        {/* cable + energy */}
+        <path d={cable} fill="none" stroke={t.dark ? "#0b0f0d" : "#1d2a23"} strokeWidth={18} strokeLinecap="round" />
+        <path d={cable} fill="none" stroke={alpha(t.primary, 0.85)} strokeWidth={5} strokeLinecap="round" />
         {charging &&
-          [0, 0.33, 0.66].map((o) => {
-            const k = ((frame - chargeStart) / 28 + o) % 1;
-            // approximate point on the bezier for the energy dots
-            const bx = (u: number) => {
-              const p0 = cableFrom, p3 = port;
-              const p1 = { x: cableFrom.x - 120, y: cableFrom.y + 40 };
-              const p2 = { x: port.x + 110, y: port.y + 160 };
-              const m = 1 - u;
-              return {
-                x: m * m * m * p0.x + 3 * m * m * u * p1.x + 3 * m * u * u * p2.x + u * u * u * p3.x,
-                y: m * m * m * p0.y + 3 * m * m * u * p1.y + 3 * m * u * u * p2.y + u * u * u * p3.y,
-              };
-            };
-            const pt = bx(k);
-            return <circle key={o} cx={pt.x} cy={pt.y} r={10} fill={t.accent} style={{ filter: `drop-shadow(0 0 10px ${t.accent})` }} />;
+          [0, 0.25, 0.5, 0.75].map((o) => {
+            const k = ((frame - chargeStart) / 26 + o) % 1;
+            const pt = bez(k);
+            return <circle key={o} cx={pt.x} cy={pt.y} r={11} fill={t.accent} style={{ filter: `drop-shadow(0 0 10px ${t.accent})` }} />;
           })}
-
-        {/* car */}
-        <g transform={`translate(${carX}, ${carY}) scale(${S})`}>
-          <path d={CAR_BODY} fill={body} stroke={alpha(t.dark ? "#000" : "#000", 0.25)} strokeWidth={3} />
-          <path d={CAR_WIN_1} fill={glass} />
-          <path d={CAR_WIN_2} fill={glass} />
-          <rect x={560} y={124} width={26} height={12} rx={6} fill={t.accent} opacity={0.9} />
-          <rect x={32} y={124} width={22} height={12} rx={6} fill="#ef4444" opacity={0.8} />
-          <line x1={150} y1={128} x2={520} y2={128} stroke={alpha("#000000", 0.12)} strokeWidth={3} />
-          {/* charge port glow */}
-          <circle cx={545} cy={112} r={charging ? 16 + Math.sin(frame / 4) * 3 : 10} fill={charging ? t.accent : alpha("#000", 0.3)} style={charging ? { filter: `drop-shadow(0 0 14px ${t.accent})` } : undefined} />
-          <Wheel cx={152} cy={178} rot={wheelRot} t={t} />
-          <Wheel cx={468} cy={178} rot={wheelRot} t={t} />
-        </g>
       </svg>
+      {/* plug head */}
+      <div
+        style={{
+          position: "absolute",
+          left: plug.x - 70,
+          top: plug.y - 70,
+          width: 140,
+          height: 140,
+          borderRadius: t.radius === 0 ? 0 : 40,
+          background: t.primary,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          boxShadow: t.glow ? `0 0 50px ${alpha(t.primary, 0.6)}` : "0 20px 40px rgba(0,0,0,0.25)",
+          transform: `rotate(${interpolate(plugIn, [0, 1], [-40, 0])}deg)`,
+        }}
+      >
+        <Glyph name="plug" size={80} color={t.onPrimary} />
+      </div>
+      {/* centre: bolt + percentage */}
+      <div
+        style={{
+          position: "absolute",
+          left: cx - 200,
+          top: cy - 170,
+          width: 400,
+          height: 340,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          transform: `scale(${ring * pulse})`,
+        }}
+      >
+        <Glyph name="bolt" size={110} color={t.accent} />
+        <div style={{ fontFamily: t.display, fontWeight: 900, fontSize: 150, lineHeight: 1, color: t.text, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.04em" }}>
+          {pct}
+          <span style={{ fontSize: 70, color: t.primary }}>%</span>
+        </div>
+      </div>
     </>
   );
   return <SceneLayout title={scene.title} kicker={scene.kicker} visual={visual} />;
 };
+
 
 /* ----------------------------------------------------------------- status */
 
@@ -642,6 +634,218 @@ export const Status: React.FC<{ scene: StatusScene }> = ({ scene }) => {
         );
       })}
     </div>
+  );
+  return <SceneLayout title={scene.title} kicker={scene.kicker} visual={visual} />;
+};
+
+/* ---------------------------------------------------------------- pillars */
+
+export const Pillars: React.FC<{ scene: PillarsScene }> = ({ scene }) => {
+  const t = useTheme();
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  const items = scene.items.slice(0, 4);
+  const n = items.length;
+  const gap = 34;
+  const tileH = Math.min(250, (CH - gap * (n - 1)) / n);
+  const top0 = (CH - (tileH * n + gap * (n - 1))) / 2;
+  // Land times: explicit `at`, else spread over the first 60% of the scene.
+  const lands = items.map((it, i) => (it.at !== undefined ? Math.round(it.at * fps) : Math.round(6 + (i * durationInFrames * 0.6) / Math.max(1, n))));
+  const tileBg = t.name === "bold" ? "#0a0a0a" : t.dark ? alpha(t.bg2, 0.92) : "#ffffff";
+  const badge = tileH * 0.62;
+  const lineX = 60 + 40 + badge / 2;
+  const lastLand = lands[n - 1];
+  const line = interpolate(frame, [lands[0], lastLand + 10], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+  const visual = (
+    <>
+      {/* spine connecting the badges */}
+      <div style={{ position: "absolute", left: lineX - 5, top: top0 + tileH / 2, width: 10, height: (tileH + gap) * (n - 1), borderRadius: 5, background: alpha(t.text, 0.1) }}>
+        <div style={{ width: "100%", height: `${line * 100}%`, borderRadius: 5, background: `linear-gradient(${t.primary}, ${t.accent})`, boxShadow: t.glow ? `0 0 18px ${t.primary}` : undefined }} />
+      </div>
+      {items.map((it, i) => {
+        const p = popAt(frame, fps, lands[i], 11);
+        const done = i < n - 1 && frame >= lands[i + 1];
+        const active = frame >= lands[i] && !done;
+        const y = top0 + i * (tileH + gap);
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: 60,
+              top: y,
+              width: CW - 120,
+              height: tileH,
+              borderRadius: t.radius === 0 ? 0 : tileH * 0.3,
+              background: active && t.name === "bold" ? t.accent : tileBg,
+              border: t.name === "bold" ? "none" : `3px solid ${active ? t.primary : alpha(t.primary, 0.25)}`,
+              boxShadow: active
+                ? t.glow
+                  ? `0 0 60px ${alpha(t.primary, 0.45)}, 0 30px 70px rgba(0,0,0,0.4)`
+                  : "0 30px 70px rgba(10,40,25,0.16)"
+                : t.dark
+                  ? "0 20px 50px rgba(0,0,0,0.35)"
+                  : "0 14px 34px rgba(10,40,25,0.08)",
+              display: "flex",
+              alignItems: "center",
+              gap: 40,
+              padding: "0 40px",
+              opacity: p * (done ? 0.75 : 1),
+              transform: `translateX(${(1 - p) * 700}px) scale(${active ? 1.03 : 0.97})`,
+              transformOrigin: "left center",
+            }}
+          >
+            <div
+              style={{
+                width: badge,
+                height: badge,
+                flexShrink: 0,
+                borderRadius: t.radius === 0 ? 0 : badge * 0.3,
+                background: active && t.name === "bold" ? t.onPrimary : t.primary,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: active && t.glow ? `0 0 40px ${alpha(t.primary, 0.7)}` : undefined,
+                transform: `rotate(${interpolate(p, [0, 1], [-30, 0])}deg)`,
+              }}
+            >
+              <Glyph name={done ? "check" : it.icon} size={badge * 0.52} color={active && t.name === "bold" ? t.accent : t.onPrimary} strokeWidth={done ? 3 : 2.2} />
+            </div>
+            <div
+              style={{
+                fontFamily: t.display,
+                fontWeight: Math.min(800, t.displayWeight),
+                fontSize: tileH * 0.32,
+                lineHeight: 1.05,
+                letterSpacing: t.letterSpacing,
+                textTransform: t.uppercase ? "uppercase" : "none",
+                color: active && t.name === "bold" ? t.onPrimary : t.text,
+              }}
+            >
+              {it.text}
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+  return <SceneLayout title={scene.title} kicker={scene.kicker} visual={visual} />;
+};
+
+/* ------------------------------------------------------------------ drive */
+
+/**
+ * First-person road rushing toward the viewer, charge pins lining both sides:
+ * "charge anywhere you go", without drawing a car.
+ */
+export const Drive: React.FC<{ scene: DriveScene }> = ({ scene }) => {
+  const t = useTheme();
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const enter = popAt(frame, fps, 0, 18);
+  const hx = 540;
+  const hy = 230; // horizon
+  const by = CH + 40; // bottom of road
+  const halfTop = 18;
+  const halfBottom = 620;
+  const roadHalf = (y: number) => halfTop + ((y - hy) / (by - hy)) * (halfBottom - halfTop);
+  // depth u in [0,1): 0 at horizon, 1 at the viewer; perspective spacing via u^2.
+  const at = (u: number) => hy + u * u * (by - hy);
+  const speed = 0.018;
+  const badgeP = popAt(frame, fps, 14, 10);
+
+  const pins = Array.from({ length: 8 }, (_, i) => {
+    const u = ((i / 8 + frame * speed) % 1 + 1) % 1;
+    const y = at(u);
+    const side = i % 2 === 0 ? -1 : 1;
+    const x = hx + side * (roadHalf(y) + 30 + u * 140);
+    const size = 24 + u * u * 190;
+    return { u, x, y, size, side, i };
+  }).sort((a, b) => a.u - b.u);
+
+  const visual = (
+    <>
+      <svg width={CW} height={CH} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+        <defs>
+          <linearGradient id="roadFade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={t.dark ? alpha("#000000", 0.0) : alpha("#000000", 0.0)} />
+            <stop offset="100%" stopColor={t.dark ? alpha("#000000", 0.55) : alpha("#1d2a23", 0.16)} />
+          </linearGradient>
+          <radialGradient id="sunGlow">
+            <stop offset="0%" stopColor={alpha(t.accent, 0.9)} />
+            <stop offset="100%" stopColor={alpha(t.accent, 0)} />
+          </radialGradient>
+        </defs>
+        {/* horizon sun */}
+        <circle cx={hx} cy={hy} r={260} fill="url(#sunGlow)" opacity={0.55 * enter} />
+        <line x1={0} y1={hy} x2={CW} y2={hy} stroke={alpha(t.text, 0.2)} strokeWidth={2} />
+        {/* ground grid: converging rails + crossbars moving with the road */}
+        {Array.from({ length: 14 }, (_, i) => {
+          const k = (i - 6.5) / 6.5;
+          return <line key={`r${i}`} x1={hx + k * 60} y1={hy} x2={hx + k * 1900} y2={by} stroke={alpha(t.primary, 0.14)} strokeWidth={2} />;
+        })}
+        {Array.from({ length: 12 }, (_, i) => {
+          const u = ((i / 12 + frame * speed) % 1 + 1) % 1;
+          const y = at(u);
+          return <line key={`c${i}`} x1={0} y1={y} x2={CW} y2={y} stroke={alpha(t.primary, 0.05 + 0.18 * u)} strokeWidth={1 + u * 3} />;
+        })}
+        {/* road */}
+        <path d={`M${hx - halfTop} ${hy} L${hx + halfTop} ${hy} L${hx + halfBottom} ${by} L${hx - halfBottom} ${by} Z`} fill="url(#roadFade)" />
+        <path d={`M${hx - halfTop} ${hy} L${hx - halfBottom} ${by}`} stroke={t.primary} strokeWidth={5} opacity={0.8} />
+        <path d={`M${hx + halfTop} ${hy} L${hx + halfBottom} ${by}`} stroke={t.primary} strokeWidth={5} opacity={0.8} />
+        {/* centre dashes rushing toward us */}
+        {Array.from({ length: 10 }, (_, i) => {
+          const u0 = ((i / 10 + frame * speed) % 1 + 1) % 1;
+          const u1 = Math.min(1, u0 + 0.035);
+          const y0 = at(u0);
+          const y1 = at(u1);
+          const w0 = 2 + u0 * 18;
+          const w1 = 2 + u1 * 18;
+          return <path key={i} d={`M${hx - w0} ${y0} L${hx + w0} ${y0} L${hx + w1} ${y1} L${hx - w1} ${y1} Z`} fill={t.accent} opacity={0.35 + 0.65 * u0} />;
+        })}
+        {/* speed streaks at the edges */}
+        {Array.from({ length: 8 }, (_, i) => {
+          const u = ((i / 8 + frame * speed * 1.6 + 0.05) % 1 + 1) % 1;
+          const side = i % 2 === 0 ? -1 : 1;
+          const y = at(u);
+          const x0 = hx + side * (roadHalf(y) + 260 * u);
+          const len = 40 + u * 260;
+          return <line key={i} x1={x0} y1={y} x2={x0 + side * len * 0.6} y2={y + len} stroke={alpha(t.primary, 0.5 * u)} strokeWidth={2 + u * 4} strokeLinecap="round" />;
+        })}
+        {/* charge pins passing by */}
+        {pins.map((p) => (
+          <g key={p.i} transform={`translate(${p.x - p.size / 2}, ${p.y - p.size * 1.33}) scale(${p.size / 48})`} opacity={Math.min(1, p.u * 4) * enter}>
+            <path d="M24 0C10.7 0 0 10.7 0 24c0 17 24 40 24 40s24-23 24-40C48 10.7 37.3 0 24 0z" fill={p.i % 3 === 0 ? t.accent : t.primary} />
+            <path d="M26 10 16 27h7l-2 14 11-18h-7l1-13z" fill={t.onPrimary} />
+          </g>
+        ))}
+      </svg>
+      {scene.badge && (
+        <div
+          style={{
+            position: "absolute",
+            left: hx,
+            top: 60,
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            padding: "16px 30px",
+            borderRadius: t.radius === 0 ? 0 : 999,
+            background: t.accent,
+            color: t.onPrimary,
+            fontFamily: t.body,
+            fontWeight: 900,
+            fontSize: 48,
+            boxShadow: t.glow ? `0 0 40px ${alpha(t.accent, 0.6)}` : "0 16px 40px rgba(0,0,0,0.25)",
+            transform: `translateX(-50%) scale(${badgeP})`,
+          }}
+        >
+          <Glyph name="battery" size={50} color={t.onPrimary} />
+          {scene.badge}
+        </div>
+      )}
+    </>
   );
   return <SceneLayout title={scene.title} kicker={scene.kicker} visual={visual} />;
 };

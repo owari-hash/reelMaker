@@ -8,7 +8,8 @@ import { BrandBar, Captions, Progress } from "./overlays";
 import { buildCaptionCues, layoutReel, voiceWindows } from "./resolve";
 import { Compare, Features, Stat, Steps } from "./scenes/DataScenes";
 import { Code, Media, Phone } from "./scenes/MediaScenes";
-import { Charge, Connect, IconHero, MapScene_, Status } from "./scenes/IllustratedScenes";
+import { Charge, Connect, Drive, IconHero, MapScene_, Pillars, Status } from "./scenes/IllustratedScenes";
+import { LottieScene } from "./scenes/LottieScene";
 import { Cta, Hook, Quote, Statement } from "./scenes/TextScenes";
 import { resolveTheme } from "./themes";
 import { buildTransition, pickTransition } from "./transitions";
@@ -50,6 +51,12 @@ const SceneBody: React.FC<{ scene: Scene }> = ({ scene }) => {
       return <Charge scene={scene} />;
     case "status":
       return <Status scene={scene} />;
+    case "pillars":
+      return <Pillars scene={scene} />;
+    case "lottie":
+      return <LottieScene scene={scene} />;
+    case "drive":
+      return <Drive scene={scene} />;
     default:
       return null;
   }

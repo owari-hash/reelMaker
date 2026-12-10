@@ -443,6 +443,17 @@ async function main() {
         cursor = at + 1;
         scene.start = Math.max(0, +(words[at].start - 0.2).toFixed(2));
       }
+      // Items with their own `cue` (pillars) land when their words are spoken. The scene's
+      // frame 0 sits ~0.3s before `start` because the transition is centred on it.
+      if (Array.isArray(scene.items)) {
+        const zero = (scene.start ?? 0) - 0.3;
+        scene.items = scene.items.map(({ cue: itemCue, ...item }) => {
+          if (!itemCue) return item;
+          const k = findCue(words, itemCue, Math.max(0, cursor - 1));
+          if (k < 0) throw new Error(`design "${name}" scene ${i}: item cue "${itemCue}" isn't in the script`);
+          return { ...item, at: Math.max(0, +(words[k].start - zero - 0.1).toFixed(2)) };
+        });
+      }
       return scene;
     });
     if (scenes.length && scenes[scenes.length - 1].duration === undefined) scenes[scenes.length - 1].duration = 2.5;

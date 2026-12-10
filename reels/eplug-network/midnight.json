@@ -55,7 +55,7 @@
         {
           "text": "илүү",
           "start": 2.72,
-          "end": 2.98
+          "end": 2.96
         },
         {
           "text": "ойр,",
@@ -136,7 +136,7 @@
         {
           "text": "станц",
           "start": 7.72,
-          "end": 8.06
+          "end": 8.08
         },
         {
           "text": "болон",
@@ -167,7 +167,7 @@
         },
         {
           "text": "сүлжээнд",
-          "start": 10.58,
+          "start": 10.6,
           "end": 11.02
         },
         {
@@ -253,7 +253,7 @@
         },
         {
           "text": "ойр",
-          "start": 17.16,
+          "start": 17.18,
           "end": 17.36
         },
         {
@@ -320,7 +320,7 @@
         {
           "text": "Нэг",
           "start": 22.56,
-          "end": 22.72
+          "end": 22.74
         },
         {
           "text": "сүлжээ.",
@@ -402,7 +402,7 @@
         },
         {
           "text": "чөлөөг",
-          "start": 28.96,
+          "start": 28.98,
           "end": 29.34
         },
         {
@@ -471,23 +471,22 @@
       "start": 16.04
     },
     {
-      "type": "charge",
+      "type": "lottie",
       "title": "*Цэнэглэ*",
+      "src": "lottie/ev-charging.json",
+      "scale": 1,
       "start": 19.64
     },
     {
-      "type": "hook",
-      "title": "Нэг *сүлжээ*",
-      "start": 22.36
-    },
-    {
-      "type": "hook",
+      "type": "lottie",
       "title": "Цэнэглэх *эрх чөлөө*",
+      "src": "lottie/battery-charging.json",
+      "scale": 1.1,
       "start": 26.82
     },
     {
       "type": "cta",
-      "title": "Холбоо *барих*",
+      "title": "Хамтран ажиллахыг *хүсвэл*",
       "contacts": [
         {
           "icon": "phone",

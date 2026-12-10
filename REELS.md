@@ -132,6 +132,9 @@ sizes are computed automatically so long words never overflow.
 | `icon` | `title`, `icon`, `orbit?: icon[]` — big hero icon with orbiting icons |
 | `map` | `title`, `badge?` — city map, station pins pop, route draws to the nearest one |
 | `charge` | `title`, `percent?` — EV drives in, plugs in, battery fills |
+| `lottie` | `title`, `src` (JSON in `public/lottie/`), `scale?`, `speed?`, `loop?` — a LottieFiles animation as the visual. Credits in `public/lottie/CREDITS.md` |
+| `pillars` | `title`, `items: [{icon, text, cue?}]` (2–4) — big tiles land one by one; `cue` = the words each lands on |
+| `drive` | `title`, `badge?` — a charged car cruising past chargers on an open road |
 | `hook` | `title`, `kicker?`, `subtitle?` — giant opening line |
 | `statement` | `title`, `kicker?`, `body?`, `icon?` |
 | `stat` | `value`, `label`, `suffix?`, `prefix?`, `from?`, `decimals?`, `variant?` (`ring`/`bar`/`plain`), `max?`, `chips?`, `kicker?` |

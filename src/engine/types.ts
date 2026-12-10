@@ -221,7 +221,44 @@ export interface StatusScene extends SceneBase {
   rows: { icon?: IconName; label: string; value: string; live?: boolean }[];
 }
 
+/** Three (2–4) big tiles landing one by one, e.g. "One network / More choice / Easier". */
+export interface PillarsScene extends SceneBase {
+  type: "pillars";
+  title: string;
+  kicker?: string;
+  /** `at` = seconds into the scene the tile lands (produce.mjs fills it from `cue`). */
+  items: { icon: IconName; text: string; at?: number; cue?: string }[];
+}
+
+/** A charged car cruising an open road while chargers stream past. */
+export interface DriveScene extends SceneBase {
+  type: "drive";
+  title: string;
+  kicker?: string;
+  /** Small chip above the car, e.g. "100%". */
+  badge?: string;
+}
+
+/** A LottieFiles animation (JSON in public/) as the scene's visual. */
+export interface LottieSceneSpec extends SceneBase {
+  type: "lottie";
+  title: string;
+  kicker?: string;
+  /** Path in public/, e.g. "lottie/charging.json". */
+  src: string;
+  loop?: boolean;
+  /** Playback speed multiplier. */
+  speed?: number;
+  /** Extra zoom for animations with lots of padding. */
+  scale?: number;
+  /** Re-palette to the design's colours. Default true; false keeps the file's own colours. */
+  recolor?: boolean;
+}
+
 export type Scene =
+  | LottieSceneSpec
+  | PillarsScene
+  | DriveScene
   | StatusScene
   | ConnectScene
   | IconScene
